@@ -27,7 +27,7 @@
     <p class="lead">Resources, HTTP methods, path and query parameters, body and filters.</p>
     <p class="meta"><strong>Context:</strong> API design is a great topic for arguing, and for almost everything there is a source that says the opposite. Here I collect what seems important to me. What matters: <strong>clear, simple, no mixing.</strong> Every piece of information has exactly one place, and whoever looks for it knows where.</p>
     <p class="meta"><strong>By:</strong> Michael Hamburger</p>
-    <p class="meta">As of: 23 Nov 2026</p>
+    <p class="meta">As of: 2 Dec 2026</p>
     <p class="meta"><strong>Note:</strong> This presentation was created with the help of AI in an interview process. RFCs and eBooks were used for verification (see <a href="#/17/1">Source list</a>).</p>
     <p class="hint">→ next topic</p>
   </article>
@@ -42,7 +42,7 @@
           <ul>
             <li><span class="kbd">←</span> <span class="kbd">→</span> switch topic</li>
             <li><span class="kbd">↓</span> details on the topic: it gets <strong>more and more specific</strong></li>
-            <li><span class="kbd">↑</span> back to the overview of the topic</li>
+            <li><span class="kbd">↑</span> one slide back within the topic</li>
             <li><span class="kbd">Space</span> linear through all slides</li>
             <li><span class="kbd">M</span> topic overview, <span class="kbd">Home</span>/<span class="kbd">End</span> start/end</li>
             <li><span class="kbd">T</span> TLDR mode on/off: hides all slides except the most important ones</li>
@@ -77,7 +77,7 @@
         <thead><tr><th>Rule</th><th>Not like this</th><th>Instead</th></tr></thead>
         <tbody>
           <tr>
-            <td><strong>1. HTTP methods by their semantics</strong><br>GET reads, POST creates (<code>201</code> + <code>Location</code>), PUT replaces, DELETE deletes. GET and DELETE without a body.</td>
+            <td><strong>1. HTTP methods by their semantics</strong><br>GET reads, POST processes a representation (<code>201</code> + <code>Location</code> only when something is created), PUT replaces or creates, PATCH changes partially, DELETE removes (not necessarily physically). GET and DELETE generally without a body.</td>
             <td><code>POST /order-service</code> with <code>operation=getItems</code> in the body</td>
             <td><code>GET /orders/4711/items</code></td>
           </tr>
@@ -92,9 +92,9 @@
             <td><code>DELETE /users/1234</code><br><code>GET /orders?status=open</code></td>
           </tr>
           <tr>
-            <td><strong>4. Query parameters are optional</strong><br>As a rule, the URI without a query works. Parameters only narrow. A reference that is mandatory in the domain belongs in the path.</td>
-            <td><code>GET /orders</code> returns <code>400</code> because <code>status</code> is missing<br><code>/documents?order_id=…</code></td>
-            <td><code>GET /orders</code> returns <code>200</code>, first page<br><code>/orders/{order-id}/documents</code></td>
+            <td><strong>4. Query for selection, body for payload</strong><br>Query parameters mainly with GET: filter, sort, paginate. Usually optional for collections. With writing methods only as justified exceptions. Never split business payload across query and body.</td>
+            <td><code>GET /orders</code> returns <code>400</code> because <code>status</code> is missing<br><code>POST /orders?priority=high</code> with the rest in the body</td>
+            <td><code>GET /orders</code> returns <code>200</code>, first page<br><code>POST /orders</code> with <code>priority</code> in the body</td>
           </tr>
           <tr>
             <td><strong>5. Consistent paths</strong><br>One scheme everywhere: kebab-case, no trailing slash, no empty segments, preferably at most 3 levels.</td>
@@ -105,7 +105,7 @@
       </table>
       <p>The examples come from this presentation. The reasons with sources are on the following slides, in TLDR mode only the most important ones.</p>
     </div>
-    <footer class="src" data-src="rfc9110#9.3; rfc9110#9.3.3; zal#MUST pluralize resource names; zal#MUST keep URLs verb-free; aip132#Request message; aip158#page_size; zal#MUST use kebab-case for path segments; zal#MUST use normalized paths without empty path segments and trailing slashes; zal#SHOULD limit number of sub-resource levels"></footer>
+    <footer class="src" data-src="rfc9110#9.3; rfc9110#9.3.3; rfc9110#9.3.5; rfc5789#2; zal#MUST pluralize resource names; zal#MUST keep URLs verb-free; aip132#Request message; aip158#page_size; rfc9205#4.5.1; zal#MUST stick to conventional query parameters; zal#MUST use kebab-case for path segments; zal#MUST use normalized paths without empty path segments and trailing slashes; zal#SHOULD limit number of sub-resource levels"></footer>
   </article>
 </section>
 
@@ -150,7 +150,7 @@
         </div>
         <div class="card">
           <h3>Example: Client-Server</h3>
-          <p><strong>Given up:</strong> User interface and data storage must not be interwoven.</p>
+          <p><strong>Given up:</strong> the interweaving of user interface and data storage.</p>
           <p><strong>Gained:</strong> client and server evolve independently.</p>
         </div>
       </div>
@@ -160,7 +160,7 @@
         <li>Tilkov (in Starke) calls architectures “RESTful” if they use web technologies the way the principles of the style intend. HTTP plus JSON does not make an API REST: the constraints are what counts.</li>
       </ul>
     </div>
-    <footer class="src" data-src="fielding#5.1; fielding#5.1.1; fielding#5.1.2; fielding#5.1.3; fielding#5.1.8; starke#4.4.15, S. 117; fielding08"></footer>
+    <footer class="src" data-src="fielding#5.1; fielding#5.1.1; fielding#5.1.2; fielding#5.1.3; fielding#5.1.8; starke#4.4.15, p. 117; fielding08"></footer>
   </article>
 
   <article class="slide">
@@ -169,7 +169,7 @@
     <div class="slide__body">
       <div class="grid grid--3">
         <div class="card"><h3>1. Client-Server</h3><p>Separation of concerns. Client and server evolve independently.</p></div>
-        <div class="card"><h3>2. Stateless</h3><p>Every request contains all necessary information. No stored context on the server.</p></div>
+        <div class="card"><h3>2. Stateless</h3><p>Every request contains all necessary information. The server stores no session state of the client.</p></div>
         <div class="card"><h3>3. Cache</h3><p>Responses are labeled as cacheable or non-cacheable.</p></div>
         <div class="card"><h3>4. Uniform Interface</h3><p>Uniform, generic interface between the components. This is what distinguishes REST from other styles.</p></div>
         <div class="card"><h3>5. Layered System</h3><p>Components see only the immediately adjacent layer. Intermediaries are e.g. shared caches, load balancers and firewalls.</p></div>
@@ -177,7 +177,7 @@
       </div>
       <p>We take a closer look at <strong>2 (Stateless)</strong> and <strong>4 (Uniform Interface)</strong>.</p>
     </div>
-    <footer class="src" data-src="fielding#5.1.2 bis 5.1.7"></footer>
+    <footer class="src" data-src="fielding#5.1.2 to 5.1.7"></footer>
   </article>
 
   <article class="slide">
@@ -210,7 +210,7 @@
       <p>The price: information is transferred in a standardized form, not in one that is optimal for the application. This costs efficiency and brings decoupling.</p>
       <p>The example in the first row comes from this presentation. The mapping of the right column to Fielding's four constraints is a classification by this presentation. <span class="derived" data-why="Tilkov does not name Fielding's four interface constraints but lists rules of his own (p. 117 to 118). I mapped these rules to the four constraints.">Derived</span></p>
     </div>
-    <footer class="src" data-src="fielding#5.1.5; starke#4.4.15, S. 117 bis 118"></footer>
+    <footer class="src" data-src="fielding#5.1.5; starke#4.4.15, pp. 117 to 118"></footer>
   </article>
 
   <article class="slide">
@@ -226,6 +226,7 @@ scheme       authority          path        query    fragment
         <li><strong><code>https://domain</code> is part of the URI:</strong> scheme and authority (host) are part of it, not only the path <code>/orders/4711</code>.</li>
         <li><strong>The port is part of the URI:</strong> it is part of the authority (<code>host:port</code>). If it equals the default port of the scheme (80 for http), it may be omitted.</li>
         <li><strong>The query is part of the URI:</strong> together with the path it identifies the resource. <code>/orders</code> and <code>/orders?status=open</code> are different URIs.</li>
+        <li><strong>The fragment is not sent to the server:</strong> only the client evaluates <code>#items</code>.</li>
       </ul>
       <p>The URI only identifies. What happens to the resource is determined by the protocol, with HTTP by the method.</p>
       <p><strong>URI or URL?</strong> A URL is the subset of URIs that additionally shows where and how to reach the resource. RFC 3986 recommends using the general term “URI”. Zalando and White House say “URL”; their rule names and quotes remain as they are on the slides.</p>
@@ -233,7 +234,7 @@ scheme       authority          path        query    fragment
 https://www.example.org/books/0-395-36341-1  <span class="c"># URI and URL: name and location (web page)</span></code></pre>
       <p>Both are URIs, only the second is also a URL. The first names the book but does not say where to retrieve it (it uses the scheme <code>urn</code>). The second says, via the scheme <code>https</code> and the host, where and how to reach the page for the book. If the shop changes, the URL changes, the ISBN stays. The example comes from this presentation, <code>example.org</code> is a freely chosen host. <span class="derived" data-why="RFC 3986 §1.1.3 defines URL as a subset of URIs with an access mechanism and URN as a name under the scheme urn. The ISBN, the shop's URL and the comparison are freely chosen.">Derived</span></p>
     </div>
-    <footer class="src" data-src="rfc3986#1.1; rfc3986#1.1.3; rfc3986#1.2.2; rfc3986#3; rfc3986#3.2.3; rfc3986#3.4"></footer>
+    <footer class="src" data-src="rfc3986#1.1; rfc3986#1.1.3; rfc3986#1.2.2; rfc3986#3; rfc3986#3.2.3; rfc3986#3.4; rfc3986#3.5"></footer>
   </article>
 
   <article class="slide">
@@ -245,7 +246,7 @@ https://www.example.org/books/0-395-36341-1  <span class="c"># URI and URL: name
 <pre><code>GET /orders/4711
 
 {
-  "id": 4711,
+  "id": "4711",
   "status": "open",
   "links": [
     { "rel": "self",  "href": "/orders/4711" },
@@ -257,7 +258,7 @@ https://www.example.org/books/0-395-36341-1  <span class="c"># URI and URL: name
         <li>Advantage according to Fowler: the server can change its URI scheme without breaking clients. There is no uniform link format (“There's no absolute standard”). <code>links</code>, <code>rel</code> and <code>href</code> are freely chosen here.</li>
       </ul>
     </div>
-    <footer class="src" data-src="fielding08; starke#4.4.15, S. 118; fowler"></footer>
+    <footer class="src" data-src="fielding08; starke#4.4.15, p. 118; fowler"></footer>
   </article>
 
   <article class="slide">
@@ -280,7 +281,7 @@ https://www.example.org/books/0-395-36341-1  <span class="c"># URI and URL: name
         </tbody>
       </table>
     </div>
-    <footer class="src" data-src="fielding#5.2.1.1; starke#4.4.15, S. 117; zal#MUST pluralize resource names; zal#MUST keep URLs verb-free; zal#MUST use domain-specific resource names; whitehouse#Good URL examples; aip190#Message names"></footer>
+    <footer class="src" data-src="fielding#5.2.1.1; starke#4.4.15, p. 117; zal#MUST pluralize resource names; zal#MUST keep URLs verb-free; zal#MUST use domain-specific resource names; whitehouse#Good URL examples; azurearch#Implement data pagination and filtering; aip190#Message names"></footer>
   </article>
 </section>
 
@@ -299,7 +300,7 @@ https://www.example.org/books/0-395-36341-1  <span class="c"># URI and URL: name
         <li>REST is therefore not an invention for enterprise APIs but the explanation of why the web scales.</li>
       </ul>
     </div>
-    <footer class="src" data-src="fielding#5.1 Einleitung, 5.1.4"></footer>
+    <footer class="src" data-src="fielding#5.1 introduction, 5.1.4"></footer>
   </article>
 
   <article class="slide">
@@ -319,21 +320,7 @@ https://www.example.org/books/0-395-36341-1  <span class="c"># URI and URL: name
       <div class="card">
         <h3>Aside: HATEOAS</h3>
         <p><strong>H</strong>ypermedia <strong>A</strong>s <strong>T</strong>he <strong>E</strong>ngine <strong>O</strong>f <strong>A</strong>pplication <strong>S</strong>tate: the response tells the client what it can do next and under which URI. The client does not assemble URIs itself, it follows the links.</p>
-<pre><code>GET /orders/4711
-
-{
-  "id": 4711,
-  "status": "open",
-  "links": [
-    { "rel": "self",  "href": "/orders/4711" },
-    { "rel": "items", "href": "/orders/4711/items" }
-  ]
-}</code></pre>
-        <ul>
-          <li>The client knows only the entry URI and the meaning of <code>rel</code>. It learns the rest from the responses.</li>
-          <li>Advantage according to Fowler: the server can change its URI scheme without breaking clients. There is no uniform link format (“There's no absolute standard”).</li>
-          <li>The example comes from this presentation. <code>links</code>, <code>rel</code> and <code>href</code> are freely chosen here.</li>
-        </ul>
+        <p>For an example, see the slide <a href="#/4/6">What is hypermedia?</a></p>
       </div>
     </div>
     <footer class="src" data-src="richardson08; fowler; fielding#5.1.5; zal#MUST use REST maturity level 2"></footer>
@@ -359,7 +346,7 @@ https://www.example.org/books/0-395-36341-1  <span class="c"># URI and URL: name
       </div>
       <p>Strictly speaking, according to Fielding level 2 is therefore not a REST API. Fowler: “Roy Fielding has made it clear that level 3 RMM is a pre-condition of REST.” This presentation uses “RESTful” in the pragmatic sense (see topic “What is a RESTful API?”) and names where strict REST differs.</p>
     </div>
-    <footer class="src" data-src="fielding08; starke#4.4.15, S. 118; zal#MUST use REST maturity level 2; zal#MAY use REST maturity level 3 - HATEOAS; fowler"></footer>
+    <footer class="src" data-src="fielding08; starke#4.4.15, p. 118; zal#MUST use REST maturity level 2; zal#MAY use REST maturity level 3 - HATEOAS; fowler"></footer>
   </article>
 </section>
 
@@ -379,7 +366,7 @@ https://www.example.org/books/0-395-36341-1  <span class="c"># URI and URL: name
         <li>Communication is <strong>stateless</strong>; intermediaries (e.g. caches) can work meaningfully thanks to the standardized semantics.</li>
       </ul>
     </div>
-    <footer class="src" data-src="starke#4.4.15, S. 117 bis 118; fielding#5.1.2 bis 5.1.6"></footer>
+    <footer class="src" data-src="starke#4.4.15, pp. 117 to 118; fielding#5.1.2 to 5.1.6"></footer>
   </article>
 
   <article class="slide">
@@ -419,7 +406,7 @@ https://www.example.org/books/0-395-36341-1  <span class="c"># URI and URL: name
 
   <article class="slide">
     <p class="slide__kicker">Naming</p>
-    <h2>The URI names the thing, the method the action, the body the state</h2>
+    <h2>The URI names the thing, the method the action, the body the representation</h2>
     <div class="slide__body">
       <table>
         <thead><tr><th>Part of speech</th><th>In the URI?</th><th>Negative</th><th>Positive</th></tr></thead>
@@ -429,7 +416,7 @@ https://www.example.org/books/0-395-36341-1  <span class="c"># URI and URL: name
           <tr><td><strong>Adjectives</strong> (states, properties)</td><td><span class="pill pill--yes">yes, as a filter in the query</span></td><td><code>GET /green-clothes</code><br>Implies that there is also clothing in other colors.<br>If there is only green clothing, “green” is redundant (Google AIP-190).</td><td><code>GET /clothes?color=green</code></td></tr>
         </tbody>
       </table>
-      <p>Reason: The path identifies the resource (RFC 3986), the method carries the actions, restrictions are expressed as filters in the query (a subset in the path is only a side note), and the body transports the state of the resource (see topic “Body”). The examples are from this presentation.</p>
+      <p>Reason: The path identifies the resource (RFC 3986), the method carries the actions, restrictions are expressed as filters in the query (a subset in the path is only a side note), and the body transports the representation of the resource with the business payload (see topic “Body”). The examples are from this presentation.</p>
     </div>
     <footer class="src" data-src="rfc3986#3.3; zal#MUST keep URLs verb-free; aip190#Message names"></footer>
   </article>
@@ -513,6 +500,7 @@ POST   /users/1234/delete</code></pre>
         <h3>Exception: verb with a colon</h3>
         <p>Google and Azure allow a verb at the end of the URI, but only if the action cannot be expressed as create, read, update, delete or list.</p>
 <pre><code>POST /users/Bob:grant?access=read</code></pre>
+        <p>The Azure example carries a business input value in the query. This presentation prefers the body for it: <code>POST /users/Bob:grant</code> with <code>{"access": "read"}</code>. <span class="derived" data-why="Azure provides input parameters in the query for actions (Performing an Action). The variant with a body is this presentation's own design and follows the rule query for selection, body for payload.">Derived</span></p>
       </div>
       <p>Use a verb only if it has been agreed upon and all consumers of the API understand it. <span class="derived" data-why="Zalando 141 and White House say: only nouns in the URI. Google AIP-136 and Azure allow a verb as :verb. The condition of using it only after agreement with all consumers is this presentation's classification.">Derived</span></p>
     </div>
@@ -546,7 +534,7 @@ GET /invoices?sort=-created_at&amp;limit=1</code></pre>
         <li>Several filters can be combined in the query: <code>?status=open&amp;priority=high</code>. <strong>Advantage:</strong> The order of the parameters does not matter, <code>?priority=high&amp;status=open</code> means the same. In the path, by contrast, the order of the segments determines the hierarchy. <span class="derived" data-why="RFC 3986 describes the path as hierarchical (§3.3) and the query as non-hierarchical (§3.4). It follows that the query does not prescribe a ranking of its parameters. The RFC does not explicitly state that swapped parameters mean the same resource: the normalization in §6.2.2 does not mention sorting parameters. Treating them as equal is therefore an API convention and should be documented.">Derived</span></li>
       </ul>
     </div>
-    <footer class="src" data-src="rfc3986#3.3; rfc3986#3.4; rfc3986#6.2.2; whitehouse#Good URL examples; whitehouse#Bad URL examples; zal#MUST stick to conventional query parameters"></footer>
+    <footer class="src" data-src="rfc3986#3.3; rfc3986#3.4; rfc3986#6.2.2; whitehouse#Good URL examples; whitehouse#Bad URL examples; azurearch#Implement data pagination and filtering; zal#MUST stick to conventional query parameters"></footer>
   </article>
 
   <article class="slide">
@@ -585,7 +573,7 @@ GET /orders?status=open&amp;customer_id=42</code></pre>
         </div>
       </div>
       <ul>
-        <li><strong>Collision:</strong> <code>/orders/active</code> matches the pattern <code>/orders/{order-id}</code>. Whether the server reads it as a subset or as an ID is decided by the order of its routes, not by the URI. If the ID format allows words, “active” is ruled out as an ID, and every new subset (<code>/orders/closed</code>) rules out another word.</li>
+        <li><strong>Collision:</strong> <code>/orders/active</code> also matches <code>/orders/{order-id}</code> if the ID format allows words. The URI is then no longer unambiguous. Which route applies is decided by the framework. If the fixed route takes precedence, <code>active</code> cannot be reached as an ID, and every new subset (<code>/orders/closed</code>) rules out another word. Filters in the query avoid the conflict. <span class="derived" data-why="Frameworks resolve overlapping routes differently: some choose the more specific route with fixed text, others the one registered first. There is no general rule. None of the sources checked covers this collision.">Derived</span></li>
         <li><strong>Mixed forms:</strong> One state is in the path, the other in the query. The client has to know for each state where it belongs, and “active orders of customer 42” has no unambiguous form: <code>/orders/active?customer_id=42</code> or <code>/orders?status=active&amp;customer_id=42</code>?</li>
       </ul>
       <p class="lead"><strong>Pick one form and stick to it everywhere:</strong> filters go in the query, for every state and every collection. Better consistent than elegant in a single case. <span class="derived" data-why="None of the reviewed sources covers the collision of subset and ID. It follows from the pattern /orders/{order-id} for elements (Zalando 143). The demand to stick to one form and not to mix is the principle of this presentation (title slide). The examples are from this presentation.">Derived</span></p>
@@ -612,7 +600,7 @@ GET /orders?status=open&amp;customer_id=42</code></pre>
         </tbody>
       </table>
     </div>
-    <footer class="src" data-src="zal#MUST use domain-specific resource names; zal#MUST pluralize resource names; rfc3986#3.4; aip190#Message names"></footer>
+    <footer class="src" data-src="zal#MUST use domain-specific resource names; zal#MUST pluralize resource names; zal#MUST identify resources and sub-resources via path segments; rfc3986#3.4; aip190#Message names"></footer>
   </article>
 </section>
 
@@ -620,20 +608,22 @@ GET /orders?status=open&amp;customer_id=42</code></pre>
 
   <article class="slide" data-tldr="methods">
     <p class="slide__kicker">HTTP methods</p>
-    <h2>Four methods cover most cases</h2>
+    <h2>The most important HTTP methods at a glance</h2>
     <div class="slide__body">
       <table>
         <thead><tr><th>Method</th><th>Meaning</th><th>safe</th><th>idempotent</th><th>Body in request</th></tr></thead>
         <tbody>
-          <tr><td><span class="m m--get">GET</span></td><td>Read representation</td><td><span class="pill pill--yes">yes</span></td><td><span class="pill pill--yes">yes</span></td><td>no</td></tr>
-          <tr><td><span class="m m--post">POST</span></td><td>Process representation, e.g. create</td><td><span class="pill pill--no">no</span></td><td><span class="pill pill--no">no</span></td><td>yes</td></tr>
+          <tr><td><span class="m m--get">GET</span></td><td>Retrieve representation</td><td><span class="pill pill--yes">yes</span></td><td><span class="pill pill--yes">yes</span></td><td>no (technically possible, but often rejected)</td></tr>
+          <tr><td><span class="m m--post">POST</span></td><td>Process representation, e.g. create</td><td><span class="pill pill--no">no</span></td><td><span class="pill">not in general</span></td><td>yes</td></tr>
           <tr><td><span class="m m--put">PUT</span></td><td>Replace or create state</td><td><span class="pill pill--no">no</span></td><td><span class="pill pill--yes">yes</span></td><td>yes</td></tr>
-          <tr><td><span class="m m--delete">DELETE</span></td><td>Remove resource</td><td><span class="pill pill--no">no</span></td><td><span class="pill pill--yes">yes</span></td><td>no</td></tr>
+          <tr><td><span class="m m--patch">PATCH</span></td><td>Apply partial change</td><td><span class="pill pill--no">no</span></td><td><span class="pill">not in general</span></td><td>yes</td></tr>
+          <tr><td><span class="m m--delete">DELETE</span></td><td>Remove resource (not necessarily physically)</td><td><span class="pill pill--no">no</span></td><td><span class="pill pill--yes">yes</span></td><td>no (technically possible, but often rejected)</td></tr>
+          <tr><td><span class="m m--query">QUERY</span></td><td>Safe query with a body</td><td><span class="pill pill--yes">yes</span></td><td><span class="pill pill--yes">yes</span></td><td>yes</td></tr>
         </tbody>
       </table>
-      <p>Continue with <kbd class="kbd">→</kbd>: Each method gets its own topic, with <kbd class="kbd">↓</kbd> it gets more specific. There are also <span class="m m--patch">PATCH</span> (partial update) and the new <span class="m m--query">QUERY</span> (safe query with a body).</p>
+      <p>Continue with <kbd class="kbd">→</kbd>: GET, POST, PUT and DELETE each get their own topic in the following, with <kbd class="kbd">↓</kbd> it gets more specific. <span class="m m--patch">PATCH</span> and <span class="m m--query">QUERY</span> appear only here. QUERY is new, check tool support before using it.</p>
     </div>
-    <footer class="src" data-src="rfc9110#9.2.1; rfc9110#9.2.2; rfc9110#9.3; starke#4.4.15, S. 117"></footer>
+    <footer class="src" data-src="rfc9110#9.2.1; rfc9110#9.2.2; rfc9110#9.3; rfc9110#9.3.1; rfc9110#9.3.5; rfc5789#2; rfc10008; starke#4.4.15, p. 117"></footer>
   </article>
 
   <article class="slide" data-tldr="methods">
@@ -667,7 +657,7 @@ GET /orders?status=open&amp;customer_id=42</code></pre>
           <tr><td><code>2xx</code></td><td>Successful: The request was received, understood and accepted.</td><td><code>200 OK</code>, <code>201 Created</code>, <code>204 No Content</code></td></tr>
           <tr><td><code>3xx</code></td><td>Further action by the client is needed, e.g. a redirect or a cache that is still up to date.</td><td><code>301 Moved Permanently</code>, <code>304 Not Modified</code></td></tr>
           <tr><td><code>4xx</code></td><td>The request cannot be processed as sent, e.g. due to invalid input, a non-existent resource or a conflict with the current state.</td><td><code>400 Bad Request</code>, <code>404 Not Found</code>, <code>409 Conflict</code></td></tr>
-          <tr><td><code>500</code></td><td>The server encountered an unexpected condition and could not fulfill the request.</td><td><code>500 Internal Server Error</code></td></tr>
+          <tr><td><code>5xx</code></td><td>The server made an error or cannot carry out the request.</td><td><code>500 Internal Server Error</code>, <code>503 Service Unavailable</code></td></tr>
         </tbody>
       </table>
       <p>The code must fit the resource and the method: It says what happened to exactly this resource, and is chosen as specifically as possible (e.g. <code>404</code> for a non-existent resource, not <code>200</code> with an error text in the body).</p>
@@ -793,10 +783,10 @@ Location: /orders/4712</code></pre>
         <li>RFC 9110 counts only PUT, DELETE and the safe methods as idempotent. POST is not one of them.</li>
         <li>Idempotent methods may be retried automatically after a connection failure. With POST, a retry can create a <strong>duplicate</strong> (two orders). <span class="derived" title="Conclusion of this presentation drawn from the cited sources, not stated there verbatim">Derived</span></li>
         <li>Remedy according to Zalando: optionally support an <code>Idempotency-Key</code> header so that the server can detect retries. It is classified there as optional (“MAY”).</li>
-        <li>Alternative: The client assigns the ID and uses <span class="m m--put">PUT</span> (see next slide).</li>
+        <li>Alternative: The client assigns the ID and uses <span class="m m--put">PUT</span> (see next slide). Zalando, however, advises letting the server assign IDs and using PUT mainly for updates.</li>
       </ul>
     </div>
-    <footer class="src" data-src="rfc9110#9.2.2; zal#MAY consider to support Idempotency-Key header"></footer>
+    <footer class="src" data-src="rfc9110#9.2.2; zal#MAY consider to support Idempotency-Key header; zal#MUST use HTTP methods correctly"></footer>
   </article>
 
   <article class="slide" data-tldr="methods">
@@ -813,7 +803,7 @@ Location: /orders/4712</code></pre>
       </table>
       <p>Zalando also describes the combination: generate the ID on the server side via POST, then write idempotently to the entity with PUT.</p>
     </div>
-    <footer class="src" data-src="rfc9110#9.3.3; rfc9110#9.3.4; rfc9110#9.3.1; zal#SHOULD only use UUIDs if necessary; rfc10008; azure#Performing an Action"></footer>
+    <footer class="src" data-src="rfc9110#9.3.3; rfc9110#9.3.4; zal#SHOULD only use UUIDs if necessary; azure#Performing an Action"></footer>
   </article>
 </section>
 
@@ -845,6 +835,7 @@ HTTP/1.1 204 No Content</code></pre>
         <li>A successful PUT suggests that a following GET returns an equivalent representation. This is not guaranteed, because other clients may change it concurrently.</li>
         <li>PUT overwrites the resource with a <strong>complete new body</strong> and cannot be reused for partial changes, otherwise proxies, caches and clients get confused (RFC 5789, the RFC for PATCH).</li>
         <li>Idempotent: Sending the same PUT twice has the same effect as sending it once.</li>
+        <li>Response: <code>201</code> when created, otherwise <code>200</code> or <code>204</code>.</li>
         <li>The client knows the URI: It stores elements under names of its own choosing, e.g. via <code>PUT /users/1234/favorites/alonso</code>, if the resource does not yet exist there (RFC 9110: PUT “created or replaced”).</li>
       </ul>
     </div>
@@ -862,10 +853,11 @@ HTTP/1.1 204 No Content</code></pre>
     <p class="slide__kicker">Method</p>
     <h2><span class="m m--delete">DELETE</span> removes a resource</h2>
     <div class="slide__body">
-      <p class="lead">Removes all current representations of the target resource. The method corresponds to the <code>rm</code> command: It affects the server's URI mapping.</p>
+      <p class="lead">DELETE removes the association between the target resource and its current functionality, similar to the <code>rm</code> command. Physical deletion is not required.</p>
 <pre><code>DELETE /orders/4711 HTTP/1.1
 
 HTTP/1.1 204 No Content</code></pre>
+      <p>Typical success responses: <code>204</code> without content, <code>200</code> with a result, <code>202</code> if the deletion has been accepted but not yet completed.</p>
     </div>
     <footer class="src" data-src="rfc9110#9.3.5"></footer>
   </article>
@@ -943,57 +935,69 @@ HTTP/1.1 204 No Content</code></pre>
     <p class="slide__kicker">Parameters · Query</p>
     <h2>What the query is for</h2>
     <div class="slide__body">
-      <p class="lead">The query <strong>narrows, orders and structures</strong> a collection: searching, filtering, sorting, paginating.</p>
+      <p class="lead">We use query parameters mainly with <strong>GET</strong>, for searching, filtering, sorting and paginating. With POST, PUT, PATCH and DELETE they are the justified exception. Business payload belongs in the body. <span class="derived" data-why="Design convention of this presentation. HTTP does not forbid query parameters with writing methods.">Derived</span></p>
       <table>
         <thead><tr><th>Source</th><th>Statement</th></tr></thead>
         <tbody>
+          <tr><td>RFC 9205 §4.5.1</td><td>Queries via GET using the query of the URL are a familiar pattern from the web. The results can be cached and linked.</td></tr>
           <tr><td>Zalando 137</td><td>Anyone offering search, sorting, filtering and pagination uses query parameters with fixed names for them.</td></tr>
           <tr><td>Zalando 236, 237</td><td>Simple queries are name-value pairs combined with AND. For a complex query language, JSON is recommended.</td></tr>
           <tr><td>Azure Architecture Center</td><td>Filtering and pagination as query parameters, so that clients retrieve only the subset they need, e.g. <code>GET /orders?minCost=100&amp;status=shipped</code>.</td></tr>
           <tr><td>White House</td><td>“Filtering is a query”: <code>?year=2011&amp;sort=desc</code>. A filter in the path appears there as a bad example.</td></tr>
-          <tr><td>Google AIP-127</td><td>GET and DELETE have no body. All fields outside the path become query parameters there.</td></tr>
-          <tr><td>RFC 9205 §4.5.1</td><td>Queries via GET using the query of the URL are a familiar pattern from the web. The results can be cached and linked.</td></tr>
+          <tr><td>Google AIP-127 (Google's rules for HTTP/gRPC transcoding)</td><td>GET and DELETE have no body. All fields outside the path become query parameters there.</td></tr>
         </tbody>
       </table>
     </div>
-    <footer class="src" data-src="zal#MUST stick to conventional query parameters; zal#SHOULD design simple query languages using query parameters; zal#SHOULD design complex query languages using JSON; azurearch#Implement data pagination and filtering; whitehouse#Good URL examples; aip127#HTTP method and path; rfc9205#4.5.1"></footer>
+    <footer class="src" data-src="rfc9205#4.5.1; rfc9110#9.3; zal#MUST stick to conventional query parameters; zal#SHOULD design simple query languages using query parameters; zal#SHOULD design complex query languages using JSON; azurearch#Implement data pagination and filtering; whitehouse#Good URL examples; aip127#HTTP method and path"></footer>
   </article>
 
-  <article class="slide">
+  <article class="slide" data-tldr="query">
     <p class="slide__kicker">Parameters · Query · Trade-off</p>
     <h2>What speaks against business data in the query</h2>
     <div class="slide__body">
       <div class="card card--bad">
           <ul>
-            <li>“URIs are intended to be shared, not secured.” Servers, proxies and clients log the URI. Sensitive or personal data does not belong in it (RFC 9110 §17.9).</li>
+            <li>URIs are logged or displayed by servers, proxies and browsers. Sensitive data such as passwords, tokens and API keys therefore belongs in headers (e.g. <code>Authorization</code>) or the body, not in the URI (RFC 9110 §17.9, OWASP).</li>
             <li>Query parameters are part of the resource identity and thus of the cache key: Every combination is a separate cache entry (Azure Architecture Center, on sorting).</li>
-            <li>Invalid or unknown parameters should be rejected: <code>400</code> for an invalid value, an error for an unsupported parameter (Azure REST API Guidelines).</li>
-            <li>A new, optional field in the request body is a compatible extension (Zalando 107, for schemas used only as input). A business value does not have to move into the query just to avoid changing the body.</li>
-            <li>Passwords, tokens and API keys do not belong in the URL, because they end up in server logs. With POST and PUT, sensitive data belongs in the body (OWASP REST Security Cheat Sheet). OWASP counts credentials in the URL among the authentication failures (API2:2023).</li>
-            <li>With POST, request and response use the same resource schema (Azure REST API Guidelines). The resource is in the body.</li>
+            <li>Invalid or unknown parameters should be rejected: <code>400</code> for an invalid value, an error for an unsupported parameter (Azure REST).</li>
+            <li>A new, optional field in the request body is a compatible extension (Zalando 107). With POST, request and response use the same resource schema (Azure REST).</li>
           </ul>
         </div>
       <div class="card card--warn">
         <h3>This is a convention, not a standard</h3>
         <ul>
-          <li>RFC 9110 does not forbid query parameters with POST.</li>
-          <li>For create, Google AIP-133 puts the resource in the body and passes all remaining fields, e.g. the ID, as query parameters.</li>
-          <li>ADE-318 (community guideline by a single author) allows query parameters with POST (“MAY”) and recommends the payload (“SHOULD”). The author of ADE-318 warns that data in query and body at the same time spreads the input across two places.</li>
+          <li>HTTP does not forbid query parameters with POST, PUT, PATCH and DELETE. The restriction is a design convention of this presentation.</li>
+          <li>For create, Google AIP-133 passes all fields except the resource, e.g. the ID, as query parameters. ADE-318 (community guideline by a single author) allows query parameters with POST but recommends the payload. This presentation adopts neither.</li>
         </ul>
       </div>
-      <p>Not having to change a schema is not a reason given by the sources for payload data in the query. Such a shortcut should be agreed on in the team and documented in the API description. <span class="derived" data-why="None of the sources checked addresses this trade-off. The assessment follows from Zalando 137 and 236 (query for search, filter, sorting, pagination) and RFC 9110 §17.9 (logging of the URI).">Derived</span></p>
+      <p>The query is not an extension of the body. New business fields go into the body, even if the schema has to change for that. With writing methods, query parameters are only meant for control without business content, e.g. <code>?&#8288;dry_run=true</code>, and are documented. <span class="derived" data-why="Own design convention, derived from the method semantics (RFC 9110 §9.3), Zalando's query conventions and the recommendation for compatible schema extensions (Zalando 107). HTTP itself does not prescribe this separation.">Derived</span></p>
+      <div class="grid grid--2">
+        <div class="card card--bad">
+          <h3>Not like this</h3>
+<pre><code>POST /orders?priority=high
+
+{ "delivery_date": "2026-12-24" }</code></pre>
+        </div>
+        <div class="card card--ok">
+          <h3>Instead</h3>
+<pre><code>POST /orders
+
+{ "priority": "high", "delivery_date": "2026-12-24" }</code></pre>
+        </div>
+      </div>
     </div>
-    <footer class="src" data-src="rfc9110#17.9; owasp#API2:2023; owaspcs#Sensitive information in HTTP requests; zal#SHOULD prefer compatible extensions; aip133#Create; ade318#Guidance; azurearch#Implement data pagination and filtering; azure#HTTP Query Parameters and Header Values; azure#Collections; azure#Common API Patterns; rfc9110#9.3.3"></footer>
+    <footer class="src" data-src="rfc9110#17.9; owasp#API2:2023; owaspcs#Sensitive information in HTTP requests; zal#SHOULD prefer compatible extensions; aip133#Create; ade318#Guidance; azurearch#Implement data pagination and filtering; azure#HTTP Query Parameters and Header Values; azure#Collections; azure#Common API Patterns; rfc9110#9.3; rfc9110#9.3.3"></footer>
   </article>
 
   <article class="slide" data-tldr="query">
     <p class="slide__kicker">Parameters · Decision aid</p>
-    <h2>Path or query? Three questions</h2>
+    <h2>Path, query, body or header? Four questions</h2>
     <div class="slide__body">
       <ol>
-        <li><strong>Does the resource not exist without this value?</strong> A customer without a customer ID is not unambiguous: <strong>Path</strong>.</li>
-        <li><strong>Does the value only narrow, order or structure?</strong> Status, sorting, page size: <strong>Query</strong>.</li>
-        <li><strong>Can the value be omitted and the request still works technically?</strong> Then it is optional: <strong>Query</strong>. If it is missing, a documented default value applies, there is no error.</li>
+        <li><strong>Does the value identify a resource or its business hierarchy?</strong> Then <strong>Path</strong>.</li>
+        <li><strong>Does the value select, filter, sort or paginate resources or their representation?</strong> Then <strong>Query</strong>, mainly with GET.</li>
+        <li><strong>Is the value part of the business input data or of a state change?</strong> Then <strong>Body</strong>. With GET and DELETE a body is not a standard solution, model the operation appropriately instead.</li>
+        <li><strong>Does the value describe protocol metadata or standardized conditions?</strong> Then <strong>Header</strong>.</li>
       </ol>
       <table>
         <thead><tr><th>Example</th><th>Location</th></tr></thead>
@@ -1002,11 +1006,13 @@ HTTP/1.1 204 No Content</code></pre>
           <tr><td>All contracts of a customer</td><td>Path (sub-collection): <code>/customers/42/contracts</code></td></tr>
           <tr><td>Active contracts only</td><td>Query: <code>?status=active</code></td></tr>
           <tr><td>Sorting, page size</td><td>Query (<code>GET /orders</code> also works without)</td></tr>
+          <tr><td>Delivery address or priority of a new order</td><td>Body (<code>POST /orders</code>)</td></tr>
+          <tr><td>Condition</td><td>Header (e.g. <code>If-Match</code>)</td></tr>
         </tbody>
       </table>
-      <p>The questions are a summary of the roles of path and query in RFC 3986 and of the rule that the query has no required parameters (Google AIP-132). <span class="derived" title="Conclusion of this presentation drawn from the cited sources, not stated there verbatim">Derived</span></p>
+      <p>The questions describe a design convention based on RFC 3986 and RFC 9110. For ordinary collection queries, filters are optional (Google AIP-132). Whether a parameter is optional does not by itself decide where it belongs. <span class="derived" title="Conclusion of this presentation drawn from the cited sources, not stated there verbatim">Derived</span></p>
     </div>
-    <footer class="src" data-src="rfc3986#3.3; rfc3986#3.4; aip132#Request message; aip158#page_size"></footer>
+    <footer class="src" data-src="rfc3986#3.3; rfc3986#3.4; rfc9110#9.3.3; rfc9110#9.3.4; rfc9205#4.5.1; aip132#Request message; aip158#page_size"></footer>
   </article>
 
   <article class="slide" data-tldr="paths">
@@ -1023,14 +1029,14 @@ HTTP/1.1 204 No Content</code></pre>
         </div>
         <div class="card card--ok">
           <ul>
-            <li>If a read query does not fit in the URI (too large or sensitive): <span class="m m--query">QUERY</span> instead of <span class="m m--get">GET</span>, data in the body. See topic “Body”.</li>
+            <li>If a read query does not fit in the URI (too large or sensitive): <span class="m m--query">QUERY</span> instead of <span class="m m--get">GET</span>, data in the body. If QUERY is not yet supported, use a documented POST. See topic “Body”.</li>
             <li>Normalize paths: no double slashes, no trailing slash. Servers should handle deviations robustly.</li>
             <li>Browser limit: about 2000 characters of URL length, which Zalando points out.</li>
           </ul>
         </div>
       </div>
     </div>
-    <footer class="src" data-src="rfc9110#9.3.1; rfc9110#9.2.1; rfc9110#17.9; zal#MUST use normalized paths without empty path segments and trailing slashes; zal#SHOULD limit number of sub-resource levels; rfc9205#4.5.1; rfc10008"></footer>
+    <footer class="src" data-src="rfc9110#9.3.1; rfc9110#9.2.1; rfc9110#17.9; zal#MUST use normalized paths without empty path segments and trailing slashes; zal#SHOULD limit number of sub-resource levels; zal#MUST use HTTP methods correctly; rfc9205#4.5.1; rfc10008"></footer>
   </article>
 </section>
 
@@ -1044,17 +1050,18 @@ HTTP/1.1 204 No Content</code></pre>
         <thead><tr><th>Information</th><th>Location</th><th>Evidence</th></tr></thead>
         <tbody>
           <tr><td>Which resource(s) is it about?</td><td>Path</td><td>RFC 3986 §3.3</td></tr>
-          <tr><td>Filter, sort, paginate</td><td>Query</td><td>RFC 3986 §3.4, Zalando</td></tr>
-          <tr><td>New or changed state of the resource</td><td>Body</td><td>RFC 9110 §9.3.4, Fielding 5.1.5</td></tr>
+          <tr><td>Search, filter, sort, paginate, mainly with GET</td><td>Query</td><td>RFC 3986 §3.4, RFC 9205 §4.5.1, Zalando <span class="derived" data-why="That the query is used mainly with GET is the design convention of this presentation. HTTP does not forbid query parameters with other methods.">Derived</span></td></tr>
+          <tr><td>Business payload, new or changed state, structured queries</td><td>Body</td><td>RFC 9110 §9.3.3 to §9.3.4, RFC 5789, RFC 10008</td></tr>
           <tr><td>Format and conditions (Content-Type, If-Match)</td><td>Header</td><td>RFC 9110 §8.3, §13.1.1</td></tr>
         </tbody>
       </table>
+      <p>Business payload is not split across query and body. This separation is a design convention.</p>
       <ul>
         <li>Messages should be <strong>self-descriptive</strong>: the body comes with <code>Content-Type</code>, not in an unknown format.</li>
         <li>Zalando: JSON with an object at the top level, so the schema can later be extended compatibly.</li>
       </ul>
     </div>
-    <footer class="src" data-src="rfc3986#3.3; rfc3986#3.4; rfc9110#9.3.4; fielding#5.1.5; rfc9110#8.3; rfc9110#13.1.1; zal#MUST use JSON as payload data interchange format"></footer>
+    <footer class="src" data-src="rfc3986#3.3; rfc3986#3.4; rfc9205#4.5.1; rfc9110#9.3.3; rfc9110#9.3.4; rfc5789#2; rfc10008; fielding#5.1.5; rfc9110#8.3; rfc9110#13.1.1; zal#MUST use JSON as payload data interchange format"></footer>
   </article>
 
   <article class="slide">
@@ -1065,7 +1072,8 @@ HTTP/1.1 204 No Content</code></pre>
         <div class="card card--ok">
           <h3>Body</h3>
           <ul>
-            <li>The value is part of the resource <strong>state</strong> (name, amount, status as a field).</li>
+            <li>The value is part of the <strong>business input data</strong> or of the resource state (name, amount, delivery address). Optional business fields also belong in the body.</li>
+            <li>The query must not supplement the request body with further business payload. <span class="derived" data-why="Design convention of this presentation, derived from the method semantics (RFC 9110 §9.3.3 and §9.3.4) and Zalando 107 (a new optional field in the body is a compatible extension).">Derived</span></li>
             <li>The value is <strong>large or structured</strong> (nested objects, lists).</li>
             <li>The value is <strong>sensitive</strong> and must not end up in URIs.</li>
           </ul>
@@ -1080,7 +1088,7 @@ HTTP/1.1 204 No Content</code></pre>
         </div>
       </div>
     </div>
-    <footer class="src" data-src="rfc9110#9.3.1; rfc9110#9.3.5; rfc9110#9.3.4; rfc3986#3.3"></footer>
+    <footer class="src" data-src="rfc9110#9.3.1; rfc9110#9.3.3; rfc9110#9.3.4; rfc9110#9.3.5; rfc3986#3.3; zal#SHOULD prefer compatible extensions"></footer>
   </article>
 
   <article class="slide">
@@ -1148,13 +1156,13 @@ GET /orders?status=open&amp;sort=-created_at&amp;limit=20</code></pre>
     <p class="slide__kicker">Filters · Basic rule</p>
     <h2>As a rule, a request without a query must work</h2>
     <div class="slide__body">
-      <p class="lead">As a rule, the URI without a query works. Query parameters only narrow the response.</p>
+      <p class="lead">An ordinary collection query also works without a query. The query selects, orders or structures the results.</p>
 <pre><code>GET /orders                          <span class="c"># all, first page with default size</span>
 GET /orders?status=open              <span class="c"># subset of it</span>
 GET /orders?status=open&amp;limit=20     <span class="c"># subset, smaller page</span></code></pre>
       <ul>
-        <li><strong>No required parameters in the query.</strong> Google AIP-132: A list request must not have required fields other than the parent resource (in the path).</li>
-        <li><strong>Query parameters narrow, they do not change what the resource is.</strong> Without parameters, <code>GET /orders</code> returns the collection, with parameters a subset of it. If a parameter is missing, a documented default applies and there is no error.</li>
+        <li><strong>For ordinary collection GETs</strong>, search, filter, sort and pagination parameters should be optional. Google AIP-132 states this for standard list operations. A dedicated search endpoint with a search term that is required by the domain is a justified exception (see <a href="#/15/5">legitimate exceptions</a>).</li>
+        <li><strong>Query parameters narrow the collection to a subset.</strong> Without parameters, <code>GET /orders</code> returns the whole collection. If a parameter is missing, a documented default applies and there is no error.</li>
         <li><strong>Page size is never required.</strong> If it is missing, the API chooses a documented default and returns <em>no error</em>. Values that are too large are capped at the maximum (AIP-158).</li>
         <li><strong>The path alone is a valid URI</strong> of the collection. The query only narrows the view. <span class="derived" data-why="RFC 3986 §3.3 and §3.4: path and query together identify the resource. That the query only narrows and the path alone always works follows from AIP-132 and AIP-158 for lists. For other resources it is a convention that should be documented.">Derived</span></li>
         <li><strong>Pagination is required</strong> for lists that can potentially exceed a few hundred entries: it protects the service from overload.</li>
@@ -1172,14 +1180,14 @@ GET /orders?status=open&amp;limit=20     <span class="c"># subset, smaller page<
         <tbody>
           <tr><td><code>GET /orders</code></td><td><code>200</code>, first page with default size, stable ordering</td></tr>
           <tr><td><code>GET /orders?status=open</code></td><td><code>200</code>, filtered first page</td></tr>
-          <tr><td><code>GET /orders?status=open</code> (no matches)</td><td><code>200</code> with an empty list <span class="derived" title="Conclusion of this presentation drawn from the cited sources, not stated there verbatim">Derived</span></td></tr>
+          <tr><td><code>GET /orders?status=open</code> (no matches)</td><td><code>200</code> with an empty list (Zalando 148)</td></tr>
           <tr><td><code>GET /orders?limit=100000</code></td><td><code>200</code>, capped at the maximum (AIP-158)</td></tr>
           <tr><td><code>GET /orders?limit=-1</code></td><td><code>400</code> Bad Request (AIP-158 requires an error here)</td></tr>
-          <tr><td><code>GET /orders/4711?status=open</code></td><td>A filter on a single item makes no sense: ignore it or return <code>400</code>, but document it <span class="derived" title="Conclusion of this presentation drawn from the cited sources, not stated there verbatim">Derived</span></td></tr>
+          <tr><td><code>GET /orders/4711?status=open</code></td><td><code>400</code>, because the item does not support this parameter</td></tr>
         </tbody>
       </table>
     </div>
-    <footer class="src" data-src="aip158#page_size; aip132#Request message; rfc9110#15.3.1; rfc9110#15.5.1"></footer>
+    <footer class="src" data-src="aip158#page_size; aip132#Request message; azure#Collections; zal#MUST use HTTP methods correctly; rfc9110#15.3.1; rfc9110#15.5.1"></footer>
   </article>
 
   <article class="slide">
@@ -1190,7 +1198,7 @@ GET /orders?status=open&amp;limit=20     <span class="c"># subset, smaller page<
         <thead><tr><th>Reason</th><th>Better this way</th></tr></thead>
         <tbody>
           <tr><td>The reference is <strong>mandatory in the domain</strong> (order, customer)</td><td>Model it as a <strong>path</strong>: <code>/orders/{id}/documents</code> instead of <code>/documents?order_id=…</code></td></tr>
-          <tr><td>Result depends on the <strong>authorization</strong></td><td>Derive it from the token or request context, not as a required query. All users with permission see the same list.</td></tr>
+          <tr><td>Result depends on the <strong>authorization</strong></td><td>The server filters based on the token, not via a required query.</td></tr>
           <tr><td>Pure <strong>search endpoint</strong>, pointless without a search term</td><td>A dedicated endpoint with required <code>q</code> is justifiable; then <code>400</code> if the value is missing</td></tr>
           <tr><td>Very <strong>large</strong> data set</td><td>No required filter, but pagination with a small default</td></tr>
         </tbody>
@@ -1216,7 +1224,7 @@ GET /orders?status=open&amp;limit=20     <span class="c"># subset, smaller page<
 GET /orders?cursor={cursor}
 → 200 OK  <span class="c"># next page; if next_cursor is missing, the list has ended</span></code></pre>
       <ul>
-        <li>Zalando prefers <strong>cursor-based</strong> pagination over offset: more efficient for large data sets, no duplicates or gaps when rows are added or removed between two requests.</li>
+        <li>There is offset-based and cursor-based pagination, Zalando prefers cursors. With both, entries can appear twice or go missing if the data changes between two requests. How to handle this depends on the method. <span class="derived" data-why="Zalando 160 explicitly mentions duplicates and gaps only for offset. That they can also occur with cursors, for example when a sort value changes between two requests, is a conclusion of this presentation.">Derived</span></li>
         <li>Offset is more widespread and allows jumping to a page. Both are trade-offs.</li>
         <li>Cursors are <strong>opaque</strong>: clients must not parse or construct them, otherwise internals become part of the API.</li>
         <li>The client recognizes the end of the collection by the <strong>absence</strong> of the next token.</li>
@@ -1249,31 +1257,34 @@ GET /orders?cursor={cursor}
           <h3>Methods</h3>
           <ul>
             <li>GET safe, no body</li>
-            <li>POST creates: 201 + Location</li>
-            <li>PUT replaces, idempotent, if applicable If-Match</li>
-            <li>DELETE idempotent, 204</li>
+            <li>POST processes, 201 + Location only when something is created</li>
+            <li>PUT replaces or creates (creation: 201), idempotent</li>
+            <li>PATCH changes partially, not idempotent in general</li>
+            <li>DELETE idempotent, response 204, 200 or 202</li>
+            <li>QUERY: safe query with a body, check support first</li>
           </ul>
         </div>
         <div class="card">
           <h3>Parameters</h3>
           <ul>
-            <li>Path = identity, query = view</li>
-            <li>Body = state of the resource</li>
+            <li>Path = identity, query parameters = selection (mainly GET)</li>
+            <li>Body = representation of the resource with the business payload. Query parameters do not extend the body.</li>
+            <li>Query parameters with POST, PUT, PATCH and DELETE only as a justified exception</li>
             <li>No sensitive data in the URI</li>
           </ul>
         </div>
         <div class="card">
           <h3>Filters</h3>
           <ul>
-            <li>All query parameters are optional</li>
+            <li>Filters on ordinary collection GETs are optional</li>
             <li>Pagination with defaults from the start</li>
-            <li>Mandatory reference as path, not as query</li>
+            <li>Fixed reference to a parent resource as path (<code>/orders/{id}/documents</code>)</li>
             <li>Exceptions deliberate and documented</li>
           </ul>
         </div>
       </div>
     </div>
-    <footer class="src" data-src="zal#MUST keep URLs verb-free; rfc9110#9.3; rfc3986#3.4; aip132#Request message; aip158#page_size"></footer>
+    <footer class="src" data-src="zal#MUST keep URLs verb-free; rfc9110#9.3; rfc9110#9.3.4; rfc9110#9.3.5; rfc5789#2; rfc10008; rfc3986#3.4; rfc9205#4.5.1; zal#MUST stick to conventional query parameters; aip132#Request message; aip158#page_size"></footer>
   </article>
 </section>
 
@@ -1296,7 +1307,7 @@ GET /orders?cursor={cursor}
         <li><strong>Standards and web sources</strong> were checked on 23 Nov 2026. The section numbers of the RFCs come from the online versions.</li>
         <li><strong>Books:</strong> Starke (10th edition, 2024). Section 4.4.15 on REST (pp. 117 to 119) was written by Stefan Tilkov, hence 'Tilkov in Starke'.</li>
         <li><strong>Derived</strong> marks conclusions. They are reasoned, but not stated verbatim in a source.</li>
-        <li><strong>Guidelines ≠ standards:</strong> Zalando and Google AIP are recommendations for their own contexts. Where they differ (singular/plural, verbs, HATEOAS), this is noted on the slides. The rules of your own team remain authoritative.</li>
+        <li><strong>Guidelines ≠ standards:</strong> Zalando and Google AIP are recommendations for their own contexts. Where they differ, this is noted on the slides. The rules of your own team remain authoritative.</li>
         <li><strong>Licenses:</strong> This deck by Michael Hamburger is licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> (file <code>LICENSE</code>). Quotes and third-party content remain under their respective licenses and are not covered by this license. Quotes are partly shortened. The license for each source is given in the source list.</li>
         <li><strong>RFC 10008 (QUERY)</strong> is new. Support in gateways, API descriptions and clients was not checked.</li>
       </ul>

@@ -30,7 +30,7 @@
     <p class="lead">Ressourcen, HTTP-Methoden, Path- und Query-Parameter, Body und Filter.</p>
     <p class="meta"><strong>Einordnung:</strong> Über API-Design lässt sich herrlich streiten, und für fast alles gibt es eine Quelle, die das Gegenteil sagt. Hier sammle ich, was mir wichtig erscheint. Wichtig ist: <strong>klar, einfach, nicht mischen.</strong> Jede Information hat genau einen Platz, und wer sie sucht, weiß wo.</p>
     <p class="meta"><strong>Von:</strong> Michael Hamburger</p>
-    <p class="meta">Stand: 23.11.2026</p>
+    <p class="meta">Stand: 02.12.2026</p>
     <p class="meta"><strong>Hinweis:</strong> Diese Präsentation wurde mit Hilfe von KI im Interview-Verfahren erstellt. Zur Verifikation wurden RFCs und eBooks genutzt (siehe <a href="#/17/1">Quellenverzeichnis</a>).</p>
     <p class="hint">→ nächstes Thema</p>
   </article>
@@ -45,7 +45,7 @@
           <ul>
             <li><span class="kbd">←</span> <span class="kbd">→</span> Thema wechseln</li>
             <li><span class="kbd">↓</span> Details zum Thema: es wird <strong>immer spezifischer</strong></li>
-            <li><span class="kbd">↑</span> zurück zur Übersicht des Themas</li>
+            <li><span class="kbd">↑</span> eine Folie zurück im Thema</li>
             <li><span class="kbd">Leertaste</span> linear durch alle Folien</li>
             <li><span class="kbd">M</span> Themenübersicht, <span class="kbd">Home</span>/<span class="kbd">End</span> Anfang/Ende</li>
             <li><span class="kbd">T</span> TLDR-Modus an/aus: blendet alle Folien bis auf die wichtigsten aus</li>
@@ -80,7 +80,7 @@
         <thead><tr><th>Regel</th><th>Nicht so</th><th>Sondern</th></tr></thead>
         <tbody>
           <tr>
-            <td><strong>1. HTTP-Methoden nach ihrer Semantik</strong><br>GET liest, POST legt an (<code>201</code> + <code>Location</code>), PUT ersetzt, DELETE löscht. GET und DELETE ohne Body.</td>
+            <td><strong>1. HTTP-Methoden nach ihrer Semantik</strong><br>GET liest, POST verarbeitet eine Repräsentation (<code>201</code> + <code>Location</code> nur bei Neuanlage), PUT ersetzt oder erzeugt, PATCH ändert teilweise, DELETE entfernt (nicht zwingend physisch). GET und DELETE grundsätzlich ohne Body.</td>
             <td><code>POST /order-service</code> mit <code>operation=getItems</code> im Body</td>
             <td><code>GET /orders/4711/items</code></td>
           </tr>
@@ -95,9 +95,9 @@
             <td><code>DELETE /users/1234</code><br><code>GET /orders?status=open</code></td>
           </tr>
           <tr>
-            <td><strong>4. Query-Parameter sind optional</strong><br>Die URI ohne Query funktioniert in der Regel. Parameter verengen nur. Ein fachlich zwingender Bezug gehört in den Path.</td>
-            <td><code>GET /orders</code> liefert <code>400</code>, weil <code>status</code> fehlt<br><code>/documents?order_id=…</code></td>
-            <td><code>GET /orders</code> liefert <code>200</code>, erste Seite<br><code>/orders/{order-id}/documents</code></td>
+            <td><strong>4. Query für Auswahl, Body für Nutzdaten</strong><br>Query-Parameter vor allem bei GET: filtern, sortieren, paginieren. Bei Collections in der Regel optional. Bei schreibenden Methoden nur begründete Ausnahmen. Fachliche Nutzdaten niemals auf Query und Body verteilen.</td>
+            <td><code>GET /orders</code> liefert <code>400</code>, weil <code>status</code> fehlt<br><code>POST /orders?priority=high</code> mit dem Rest im Body</td>
+            <td><code>GET /orders</code> liefert <code>200</code>, erste Seite<br><code>POST /orders</code> mit <code>priority</code> im Body</td>
           </tr>
           <tr>
             <td><strong>5. Einheitliche Pfade</strong><br>Ein Schema überall: kebab-case, kein Slash am Ende, keine leeren Segmente, möglichst höchstens 3 Ebenen.</td>
@@ -108,7 +108,7 @@
       </table>
       <p>Die Beispiele stammen von dieser Präsentation. Die Begründungen mit Quellen stehen auf den folgenden Folien, im TLDR-Modus nur die wichtigsten.</p>
     </div>
-    <footer class="src" data-src="rfc9110#9.3; rfc9110#9.3.3; zal#MUST pluralize resource names; zal#MUST keep URLs verb-free; aip132#Request message; aip158#page_size; zal#MUST use kebab-case for path segments; zal#MUST use normalized paths without empty path segments and trailing slashes; zal#SHOULD limit number of sub-resource levels"></footer>
+    <footer class="src" data-src="rfc9110#9.3; rfc9110#9.3.3; rfc9110#9.3.5; rfc5789#2; zal#MUST pluralize resource names; zal#MUST keep URLs verb-free; aip132#Request message; aip158#page_size; rfc9205#4.5.1; zal#MUST stick to conventional query parameters; zal#MUST use kebab-case for path segments; zal#MUST use normalized paths without empty path segments and trailing slashes; zal#SHOULD limit number of sub-resource levels"></footer>
   </article>
 </section>
 
@@ -153,7 +153,7 @@
         </div>
         <div class="card">
           <h3>Beispiel Client-Server</h3>
-          <p><strong>Aufgegeben:</strong> Oberfläche und Datenhaltung dürfen nicht miteinander verwoben sein.</p>
+          <p><strong>Aufgegeben:</strong> die Verflechtung von Oberfläche und Datenhaltung.</p>
           <p><strong>Gewonnen:</strong> Client und Server entwickeln sich unabhängig weiter.</p>
         </div>
       </div>
@@ -172,7 +172,7 @@
     <div class="slide__body">
       <div class="grid grid--3">
         <div class="card"><h3>1. Client-Server</h3><p>Trennung der Belange. Client und Server entwickeln sich unabhängig.</p></div>
-        <div class="card"><h3>2. Stateless</h3><p>Jede Anfrage enthält alle nötigen Informationen. Kein gespeicherter Kontext auf dem Server.</p></div>
+        <div class="card"><h3>2. Stateless</h3><p>Jede Anfrage enthält alle nötigen Informationen. Der Server speichert keinen Sitzungszustand des Clients.</p></div>
         <div class="card"><h3>3. Cache</h3><p>Antworten sind als cachebar oder nicht cachebar gekennzeichnet.</p></div>
         <div class="card"><h3>4. Uniform Interface</h3><p>Einheitliche, generische Schnittstelle zwischen den Komponenten. Das unterscheidet REST von anderen Stilen.</p></div>
         <div class="card"><h3>5. Layered System</h3><p>Komponenten sehen nur die unmittelbar angrenzende Schicht. Zwischenstationen sind z. B. Shared Caches, Load Balancer und Firewalls.</p></div>
@@ -229,6 +229,7 @@ scheme       authority          path        query    fragment
         <li><strong><code>https://domain</code> gehört zur URI:</strong> Schema und Authority (Host) sind Teil davon, nicht nur der Pfad <code>/orders/4711</code>.</li>
         <li><strong>Der Port gehört zur URI:</strong> Er ist Teil der Authority (<code>host:port</code>). Entspricht er dem Standardport des Schemas (bei http 80), darf er weggelassen werden.</li>
         <li><strong>Die Query gehört zur URI:</strong> Sie identifiziert zusammen mit dem Pfad die Ressource. <code>/orders</code> und <code>/orders?status=open</code> sind verschiedene URIs.</li>
+        <li><strong>Das Fragment geht nicht an den Server:</strong> <code>#items</code> wertet nur der Client aus.</li>
       </ul>
       <p>Die URI identifiziert nur. Was mit der Ressource geschieht, legt das Protokoll fest, bei HTTP die Methode.</p>
       <p><strong>URI oder URL?</strong> Eine URL ist die Teilmenge der URIs, die zusätzlich zeigt, wo und wie man die Ressource erreicht. RFC 3986 empfiehlt, den allgemeinen Begriff „URI“ zu verwenden. Zalando und White House sagen „URL“, ihre Regelnamen und Zitate bleiben auf den Folien so stehen.</p>
@@ -236,7 +237,7 @@ scheme       authority          path        query    fragment
 https://www.example.org/books/0-395-36341-1  <span class="c"># URI und URL: Name und Fundort (Webseite)</span></code></pre>
       <p>Beide sind URIs, nur die zweite ist zugleich eine URL. Die erste nennt das Buch, sagt aber nicht, wo man es abruft (sie nutzt das Schema <code>urn</code>). Die zweite sagt über das Schema <code>https</code> und den Host, wo und wie man die Seite zum Buch erreicht. Ändert sich der Shop, ändert sich die URL, die ISBN bleibt. Das Beispiel stammt von dieser Präsentation, <code>example.org</code> ist ein frei gewählter Host. <span class="derived" data-why="RFC 3986 §1.1.3 definiert URL als Teilmenge der URIs mit Zugriffsmechanismus und URN als Namen unter dem Schema urn. Die ISBN und die URL des Shops und die Gegenüberstellung sind frei gewählt.">Herleitung</span></p>
     </div>
-    <footer class="src" data-src="rfc3986#1.1; rfc3986#1.1.3; rfc3986#1.2.2; rfc3986#3; rfc3986#3.2.3; rfc3986#3.4"></footer>
+    <footer class="src" data-src="rfc3986#1.1; rfc3986#1.1.3; rfc3986#1.2.2; rfc3986#3; rfc3986#3.2.3; rfc3986#3.4; rfc3986#3.5"></footer>
   </article>
 
   <article class="slide">
@@ -248,7 +249,7 @@ https://www.example.org/books/0-395-36341-1  <span class="c"># URI und URL: Name
 <pre><code>GET /orders/4711
 
 {
-  "id": 4711,
+  "id": "4711",
   "status": "open",
   "links": [
     { "rel": "self",  "href": "/orders/4711" },
@@ -283,7 +284,7 @@ https://www.example.org/books/0-395-36341-1  <span class="c"># URI und URL: Name
         </tbody>
       </table>
     </div>
-    <footer class="src" data-src="fielding#5.2.1.1; starke#4.4.15, S. 117; zal#MUST pluralize resource names; zal#MUST keep URLs verb-free; zal#MUST use domain-specific resource names; whitehouse#Good URL examples; aip190#Message names"></footer>
+    <footer class="src" data-src="fielding#5.2.1.1; starke#4.4.15, S. 117; zal#MUST pluralize resource names; zal#MUST keep URLs verb-free; zal#MUST use domain-specific resource names; whitehouse#Good URL examples; azurearch#Implement data pagination and filtering; aip190#Message names"></footer>
   </article>
 </section>
 
@@ -322,21 +323,7 @@ https://www.example.org/books/0-395-36341-1  <span class="c"># URI und URL: Name
       <div class="card">
         <h3>Einschub: HATEOAS</h3>
         <p><strong>H</strong>ypermedia <strong>A</strong>s <strong>T</strong>he <strong>E</strong>ngine <strong>O</strong>f <strong>A</strong>pplication <strong>S</strong>tate: Die Antwort sagt dem Client, was er als Nächstes tun kann und unter welcher URI. Der Client baut keine URIs selbst zusammen, er folgt den Links.</p>
-<pre><code>GET /orders/4711
-
-{
-  "id": 4711,
-  "status": "open",
-  "links": [
-    { "rel": "self",  "href": "/orders/4711" },
-    { "rel": "items", "href": "/orders/4711/items" }
-  ]
-}</code></pre>
-        <ul>
-          <li>Der Client kennt nur die Einstiegs-URI und die Bedeutung von <code>rel</code>. Den Rest erfährt er aus den Antworten.</li>
-          <li>Vorteil laut Fowler: Der Server kann sein URI-Schema ändern, ohne Clients zu brechen. Ein einheitliches Linkformat gibt es nicht („There's no absolute standard“).</li>
-          <li>Das Beispiel stammt von dieser Präsentation. <code>links</code>, <code>rel</code> und <code>href</code> sind hier frei gewählt.</li>
-        </ul>
+        <p>Beispiel siehe Folie <a href="#/4/6">Was ist Hypermedia?</a></p>
       </div>
     </div>
     <footer class="src" data-src="richardson08; fowler; fielding#5.1.5; zal#MUST use REST maturity level 2"></footer>
@@ -425,7 +412,7 @@ https://www.example.org/books/0-395-36341-1  <span class="c"># URI und URL: Name
 
   <article class="slide">
     <p class="slide__kicker">Benennung</p>
-    <h2>Die URI nennt das Ding, die Methode die Aktion, der Body den Zustand</h2>
+    <h2>Die URI nennt das Ding, die Methode die Aktion, der Body die Repräsentation</h2>
     <div class="slide__body">
       <table>
         <thead><tr><th>Wortart</th><th>In der URI?</th><th>Negativ</th><th>Positiv</th></tr></thead>
@@ -435,7 +422,7 @@ https://www.example.org/books/0-395-36341-1  <span class="c"># URI und URL: Name
           <tr><td><strong>Adjektive</strong> (Zustände, Eigenschaften)</td><td><span class="pill pill--yes">ja, als Filter in der Query</span></td><td><code>GET /green-clothes</code><br>Impliziert, dass es auch andersfarbige Kleidung gibt.<br>Gibt es nur grüne, ist „green“ überflüssig (Google AIP-190).</td><td><code>GET /clothes?color=green</code></td></tr>
         </tbody>
       </table>
-      <p>Grund: Der Pfad identifiziert die Ressource (RFC 3986), Aktionen trägt die Methode, Einschränkungen stehen als Filter in der Query (eine Untermenge im Pfad ist nur eine Randnotiz), den Zustand der Ressource transportiert der Body (siehe Thema „Body“). Die Beispiele sind von dieser Präsentation.</p>
+      <p>Grund: Der Pfad identifiziert die Ressource (RFC 3986), Aktionen trägt die Methode, Einschränkungen stehen als Filter in der Query (eine Untermenge im Pfad ist nur eine Randnotiz), die Repräsentation der Ressource mit den fachlichen Nutzdaten transportiert der Body (siehe Thema „Body“). Die Beispiele sind von dieser Präsentation.</p>
     </div>
     <footer class="src" data-src="rfc3986#3.3; zal#MUST keep URLs verb-free; aip190#Message names"></footer>
   </article>
@@ -519,6 +506,7 @@ POST   /users/1234/delete</code></pre>
         <h3>Ausnahme: Verb mit Doppelpunkt</h3>
         <p>Google und Azure erlauben ein Verb am Ende der URI, aber nur, wenn sich die Aktion nicht als Create, Read, Update, Delete oder List ausdrücken lässt.</p>
 <pre><code>POST /users/Bob:grant?access=read</code></pre>
+        <p>Das Azure-Beispiel trägt einen fachlichen Eingabewert in der Query. Diese Präsentation bevorzugt dafür den Body: <code>POST /users/Bob:grant</code> mit <code>{"access": "read"}</code>. <span class="derived" data-why="Azure sieht für Aktionen Eingabeparameter in der Query vor (Performing an Action). Die Variante mit Body ist ein eigener Entwurf dieser Präsentation und folgt der Regel Query für Auswahl, Body für Nutzdaten.">Herleitung</span></p>
       </div>
       <p>Ein Verb nur nutzen, wenn es abgestimmt ist und alle Verbraucher der API es verstehen. <span class="derived" data-why="Zalando 141 und White House sagen: In der URI nur Nomen. Google AIP-136 und Azure erlauben ein Verb als :verb. Die Bedingung, es nur nach Abstimmung mit allen Verbrauchern zu nutzen, ist die Einordnung dieser Präsentation.">Herleitung</span></p>
     </div>
@@ -552,7 +540,7 @@ GET /invoices?sort=-created_at&amp;limit=1</code></pre>
         <li>Mehrere Filter lassen sich in der Query kombinieren: <code>?status=open&amp;priority=high</code>. <strong>Vorteil:</strong> Die Reihenfolge der Parameter ist unwichtig, <code>?priority=high&amp;status=open</code> meint dasselbe. Im Pfad dagegen bestimmt die Reihenfolge der Segmente die Hierarchie. <span class="derived" data-why="RFC 3986 beschreibt den Pfad als hierarchisch (§3.3) und die Query als nicht-hierarchisch (§3.4). Daraus folgt, dass die Query keine Rangfolge ihrer Parameter vorgibt. Ausdrücklich steht in der RFC nicht, dass vertauschte Parameter dieselbe Ressource meinen: Die Normalisierung in §6.2.2 nennt kein Sortieren von Parametern. Die Gleichbehandlung ist daher eine Konvention der API und sollte dokumentiert sein.">Herleitung</span></li>
       </ul>
     </div>
-    <footer class="src" data-src="rfc3986#3.3; rfc3986#3.4; rfc3986#6.2.2; whitehouse#Good URL examples; whitehouse#Bad URL examples; zal#MUST stick to conventional query parameters"></footer>
+    <footer class="src" data-src="rfc3986#3.3; rfc3986#3.4; rfc3986#6.2.2; whitehouse#Good URL examples; whitehouse#Bad URL examples; azurearch#Implement data pagination and filtering; zal#MUST stick to conventional query parameters"></footer>
   </article>
 
   <article class="slide">
@@ -591,7 +579,7 @@ GET /orders?status=open&amp;customer_id=42</code></pre>
         </div>
       </div>
       <ul>
-        <li><strong>Kollision:</strong> <code>/orders/active</code> passt auf das Muster <code>/orders/{order-id}</code>. Ob der Server es als Untermenge oder als ID liest, entscheidet die Reihenfolge seiner Routen, nicht die URI. Erlaubt das ID-Format Wörter, ist „active“ als ID ausgeschlossen, und jede neue Untermenge (<code>/orders/closed</code>) schließt ein weiteres Wort aus.</li>
+        <li><strong>Kollision:</strong> <code>/orders/active</code> passt auch auf <code>/orders/{order-id}</code>, wenn das ID-Format Wörter zulässt. Die URI ist damit nicht mehr eindeutig. Welche Route gilt, entscheidet das Framework. Hat die feste Route Vorrang, ist <code>active</code> als ID nicht erreichbar, und jede neue Untermenge (<code>/orders/closed</code>) schließt ein weiteres Wort aus. Filter in der Query vermeiden den Konflikt. <span class="derived" data-why="Frameworks lösen überlappende Routen unterschiedlich: Manche wählen die spezifischere Route mit festem Text, andere die zuerst angelegte. Eine allgemeine Regel gibt es nicht. Keine der geprüften Quellen behandelt diese Kollision.">Herleitung</span></li>
         <li><strong>Gemischte Formen:</strong> Ein Zustand steht im Pfad, der andere in der Query. Der Client muss je Zustand wissen, wohin er gehört, und für „aktive Bestellungen von Kunde 42“ gibt es keine eindeutige Form: <code>/orders/active?customer_id=42</code> oder <code>/orders?status=active&amp;customer_id=42</code>?</li>
       </ul>
       <p class="lead"><strong>Eine Form wählen und überall durchhalten:</strong> Filter stehen in der Query, für jeden Zustand und jede Collection. Lieber einheitlich als im Einzelfall elegant. <span class="derived" data-why="Keine der geprüften Quellen behandelt die Kollision von Untermenge und ID. Sie folgt aus dem Muster /orders/{order-id} für Elemente (Zalando 143). Die Forderung, eine Form durchzuhalten und nicht zu mischen, ist der Grundsatz dieser Präsentation (Titelfolie). Die Beispiele sind von dieser Präsentation.">Herleitung</span></p>
@@ -618,7 +606,7 @@ GET /orders?status=open&amp;customer_id=42</code></pre>
         </tbody>
       </table>
     </div>
-    <footer class="src" data-src="zal#MUST use domain-specific resource names; zal#MUST pluralize resource names; rfc3986#3.4; aip190#Message names"></footer>
+    <footer class="src" data-src="zal#MUST use domain-specific resource names; zal#MUST pluralize resource names; zal#MUST identify resources and sub-resources via path segments; rfc3986#3.4; aip190#Message names"></footer>
   </article>
 </section>
 
@@ -629,20 +617,22 @@ GET /orders?status=open&amp;customer_id=42</code></pre>
 
   <article class="slide" data-tldr="methods">
     <p class="slide__kicker">HTTP-Methoden</p>
-    <h2>Vier Methoden decken das Meiste ab</h2>
+    <h2>Die wichtigsten HTTP-Methoden im Überblick</h2>
     <div class="slide__body">
       <table>
         <thead><tr><th>Methode</th><th>Bedeutung</th><th>sicher (safe)</th><th>idempotent</th><th>Body im Request</th></tr></thead>
         <tbody>
-          <tr><td><span class="m m--get">GET</span></td><td>Repräsentation lesen</td><td><span class="pill pill--yes">ja</span></td><td><span class="pill pill--yes">ja</span></td><td>nein</td></tr>
-          <tr><td><span class="m m--post">POST</span></td><td>Repräsentation verarbeiten, z. B. anlegen</td><td><span class="pill pill--no">nein</span></td><td><span class="pill pill--no">nein</span></td><td>ja</td></tr>
+          <tr><td><span class="m m--get">GET</span></td><td>Repräsentation abrufen</td><td><span class="pill pill--yes">ja</span></td><td><span class="pill pill--yes">ja</span></td><td>nein (technisch möglich, wird aber oft abgelehnt)</td></tr>
+          <tr><td><span class="m m--post">POST</span></td><td>Repräsentation verarbeiten, z. B. anlegen</td><td><span class="pill pill--no">nein</span></td><td><span class="pill">nicht generell</span></td><td>ja</td></tr>
           <tr><td><span class="m m--put">PUT</span></td><td>Zustand ersetzen oder anlegen</td><td><span class="pill pill--no">nein</span></td><td><span class="pill pill--yes">ja</span></td><td>ja</td></tr>
-          <tr><td><span class="m m--delete">DELETE</span></td><td>Ressource entfernen</td><td><span class="pill pill--no">nein</span></td><td><span class="pill pill--yes">ja</span></td><td>nein</td></tr>
+          <tr><td><span class="m m--patch">PATCH</span></td><td>Teiländerung anwenden</td><td><span class="pill pill--no">nein</span></td><td><span class="pill">nicht generell</span></td><td>ja</td></tr>
+          <tr><td><span class="m m--delete">DELETE</span></td><td>Ressource entfernen (nicht zwingend physisch)</td><td><span class="pill pill--no">nein</span></td><td><span class="pill pill--yes">ja</span></td><td>nein (technisch möglich, wird aber oft abgelehnt)</td></tr>
+          <tr><td><span class="m m--query">QUERY</span></td><td>Sichere Abfrage mit Body</td><td><span class="pill pill--yes">ja</span></td><td><span class="pill pill--yes">ja</span></td><td>ja</td></tr>
         </tbody>
       </table>
-      <p>Weiter mit <kbd class="kbd">→</kbd>: Jede Methode bekommt ein eigenes Thema, mit <kbd class="kbd">↓</kbd> wird es spezifischer. Zusätzlich gibt es <span class="m m--patch">PATCH</span> (Teiländerung) und neu <span class="m m--query">QUERY</span> (sichere Abfrage mit Body).</p>
+      <p>Weiter mit <kbd class="kbd">→</kbd>: GET, POST, PUT und DELETE haben im Folgenden eigene Themen, mit <kbd class="kbd">↓</kbd> wird es spezifischer. <span class="m m--patch">PATCH</span> und <span class="m m--query">QUERY</span> stehen nur hier. QUERY ist neu, die Unterstützung durch Werkzeuge vor dem Einsatz prüfen.</p>
     </div>
-    <footer class="src" data-src="rfc9110#9.2.1; rfc9110#9.2.2; rfc9110#9.3; starke#4.4.15, S. 117"></footer>
+    <footer class="src" data-src="rfc9110#9.2.1; rfc9110#9.2.2; rfc9110#9.3; rfc9110#9.3.1; rfc9110#9.3.5; rfc5789#2; rfc10008; starke#4.4.15, S. 117"></footer>
   </article>
 
   <article class="slide" data-tldr="methods">
@@ -676,7 +666,7 @@ GET /orders?status=open&amp;customer_id=42</code></pre>
           <tr><td><code>2xx</code></td><td>Erfolgreich: Die Anfrage wurde empfangen, verstanden und angenommen.</td><td><code>200 OK</code>, <code>201 Created</code>, <code>204 No Content</code></td></tr>
           <tr><td><code>3xx</code></td><td>Weitere Schritte des Clients sind nötig, z. B. ein Redirect oder ein Cache, der noch aktuell ist.</td><td><code>301 Moved Permanently</code>, <code>304 Not Modified</code></td></tr>
           <tr><td><code>4xx</code></td><td>Die Anfrage kann so nicht verarbeitet werden, z. B. wegen ungültiger Eingabe, einer nicht vorhandenen Ressource oder eines Konflikts mit dem aktuellen Zustand.</td><td><code>400 Bad Request</code>, <code>404 Not Found</code>, <code>409 Conflict</code></td></tr>
-          <tr><td><code>500</code></td><td>Der Server ist auf einen unerwarteten Zustand gestoßen und konnte die Anfrage nicht erfüllen.</td><td><code>500 Internal Server Error</code></td></tr>
+          <tr><td><code>5xx</code></td><td>Der Server hat einen Fehler gemacht oder kann die Anfrage nicht ausführen.</td><td><code>500 Internal Server Error</code>, <code>503 Service Unavailable</code></td></tr>
         </tbody>
       </table>
       <p>Der Code muss zur Ressource und zur Methode passen: Er sagt, was mit genau dieser Ressource passiert ist, und wird möglichst spezifisch gewählt (z. B. <code>404</code> für eine nicht vorhandene Ressource, nicht <code>200</code> mit Fehlertext im Body).</p>
@@ -722,7 +712,7 @@ Content-Type: application/json
 
   <article class="slide">
     <p class="slide__kicker">GET · Body</p>
-    <h2>GET hat kein Body</h2>
+    <h2>GET hat keinen Body</h2>
     <div class="slide__body">
       <p class="lead">Die Ressource wird durch die <strong>URI</strong> identifiziert, bestehend aus <strong>Pfad und Query</strong> (RFC 3986). Was die Anfrage bestimmt, gehört deshalb dorthin.</p>
       <div class="card">
@@ -805,10 +795,10 @@ Location: /orders/4712</code></pre>
         <li>RFC 9110 zählt nur PUT, DELETE und die sicheren Methoden zu den idempotenten. POST gehört nicht dazu.</li>
         <li>Idempotente Methoden dürfen nach einem Verbindungsabbruch automatisch wiederholt werden. Bei POST kann eine Wiederholung ein <strong>Duplikat</strong> erzeugen (zwei Bestellungen). <span class="derived" title="Schlussfolgerung dieser Präsentation aus den genannten Quellen, steht dort nicht wörtlich">Herleitung</span></li>
         <li>Abhilfe laut Zalando: optional einen <code>Idempotency-Key</code>-Header unterstützen, damit der Server Wiederholungen erkennt. Das ist dort als optional („kann“) eingestuft.</li>
-        <li>Alternative: Der Client vergibt die ID und nutzt <span class="m m--put">PUT</span> (siehe nächste Folie).</li>
+        <li>Alternative: Der Client vergibt die ID und nutzt <span class="m m--put">PUT</span> (siehe nächste Folie). Zalando rät allerdings, IDs vom Server vergeben zu lassen und PUT vor allem zum Ändern zu nutzen.</li>
       </ul>
     </div>
-    <footer class="src" data-src="rfc9110#9.2.2; zal#MAY consider to support Idempotency-Key header"></footer>
+    <footer class="src" data-src="rfc9110#9.2.2; zal#MAY consider to support Idempotency-Key header; zal#MUST use HTTP methods correctly"></footer>
   </article>
 
   <article class="slide" data-tldr="methods">
@@ -825,7 +815,7 @@ Location: /orders/4712</code></pre>
       </table>
       <p>Zalando beschreibt auch die Kombination: ID serverseitig per POST erzeugen, danach idempotent mit PUT auf die Entität schreiben.</p>
     </div>
-    <footer class="src" data-src="rfc9110#9.3.3; rfc9110#9.3.4; rfc9110#9.3.1; zal#SHOULD only use UUIDs if necessary; rfc10008; azure#Performing an Action"></footer>
+    <footer class="src" data-src="rfc9110#9.3.3; rfc9110#9.3.4; zal#SHOULD only use UUIDs if necessary; azure#Performing an Action"></footer>
   </article>
 </section>
 
@@ -857,6 +847,7 @@ HTTP/1.1 204 No Content</code></pre>
         <li>Ein erfolgreiches PUT legt nahe, dass ein folgendes GET eine gleichwertige Repräsentation liefert. Garantiert ist das nicht, weil andere Clients parallel ändern können.</li>
         <li>PUT überschreibt die Ressource mit einem <strong>vollständigen neuen Body</strong> und kann für Teiländerungen nicht wiederverwendet werden, sonst werden Proxys, Caches und Clients verwirrt (RFC 5789, die RFC zu PATCH).</li>
         <li>Idempotent: Zweimal dasselbe PUT senden hat dieselbe Wirkung wie einmal.</li>
+        <li>Antwort: <code>201</code> bei Neuanlage, sonst <code>200</code> oder <code>204</code>.</li>
         <li>Der Client kennt die URI: Er legt Elemente z. B. per <code>PUT /users/1234/favorites/alonso</code> unter selbst gewählten Namen ab, wenn die Ressource dort noch nicht existiert (RFC 9110: PUT „created or replaced“).</li>
       </ul>
     </div>
@@ -874,10 +865,11 @@ HTTP/1.1 204 No Content</code></pre>
     <p class="slide__kicker">Methode</p>
     <h2><span class="m m--delete">DELETE</span> entfernt eine Ressource</h2>
     <div class="slide__body">
-      <p class="lead">Entfernt alle aktuellen Repräsentationen der Ziel-Ressource. Die Methode entspricht dem <code>rm</code>-Befehl: Sie betrifft die URI-Zuordnung des Servers.</p>
+      <p class="lead">DELETE entfernt die Zuordnung zwischen der Ziel-Ressource und ihrer aktuellen Funktionalität, ähnlich dem <code>rm</code>-Befehl. Eine physische Löschung ist nicht vorgeschrieben.</p>
 <pre><code>DELETE /orders/4711 HTTP/1.1
 
 HTTP/1.1 204 No Content</code></pre>
+      <p>Typische Erfolgsantworten: <code>204</code> ohne Antwortinhalt, <code>200</code> mit Ergebnis, <code>202</code>, wenn die Löschung angenommen, aber noch nicht abgeschlossen ist.</p>
     </div>
     <footer class="src" data-src="rfc9110#9.3.5"></footer>
   </article>
@@ -955,57 +947,69 @@ HTTP/1.1 204 No Content</code></pre>
     <p class="slide__kicker">Parameter · Query</p>
     <h2>Wofür die Query da ist</h2>
     <div class="slide__body">
-      <p class="lead">Die Query <strong>schränkt ein, ordnet und gliedert</strong> eine Collection: Suchen, Filtern, Sortieren, Paginieren.</p>
+      <p class="lead">Query-Parameter nutzen wir vor allem bei <strong>GET</strong>, zum Suchen, Filtern, Sortieren und Paginieren. Bei POST, PUT, PATCH und DELETE sind sie die begründete Ausnahme. Fachliche Nutzdaten gehören in den Body. <span class="derived" data-why="Designkonvention dieser Präsentation. HTTP verbietet Query-Parameter bei schreibenden Methoden nicht.">Herleitung</span></p>
       <table>
         <thead><tr><th>Quelle</th><th>Aussage</th></tr></thead>
         <tbody>
+          <tr><td>RFC 9205 §4.5.1</td><td>Queries per GET über die Query der URL sind ein vertrautes Muster aus dem Web. Die Ergebnisse können gecacht und verlinkt werden.</td></tr>
           <tr><td>Zalando 137</td><td>Wer Suche, Sortierung, Filter und Pagination anbietet, nutzt dafür Query-Parameter mit festen Namen.</td></tr>
           <tr><td>Zalando 236, 237</td><td>Einfache Abfragen sind Name-Wert-Paare mit UND-Verknüpfung. Für eine komplexe Abfragesprache wird JSON empfohlen.</td></tr>
           <tr><td>Azure Architecture Center</td><td>Filter und Pagination als Query-Parameter, damit Clients nur die benötigte Teilmenge abrufen, z. B. <code>GET /orders?minCost=100&amp;status=shipped</code>.</td></tr>
           <tr><td>White House</td><td>„Filtering is a query“: <code>?year=2011&amp;sort=desc</code>. Ein Filter im Pfad steht dort als schlechtes Beispiel.</td></tr>
-          <tr><td>Google AIP-127</td><td>Bei GET und DELETE gibt es keinen Body. Alle Felder außerhalb des Pfads werden dort zu Query-Parametern.</td></tr>
-          <tr><td>RFC 9205 §4.5.1</td><td>Queries per GET über die Query der URL sind ein vertrautes Muster aus dem Web. Die Ergebnisse können gecacht und verlinkt werden.</td></tr>
+          <tr><td>Google AIP-127 (Googles Regeln für HTTP/gRPC-Transcoding)</td><td>Bei GET und DELETE gibt es keinen Body. Alle Felder außerhalb des Pfads werden dort zu Query-Parametern.</td></tr>
         </tbody>
       </table>
     </div>
-    <footer class="src" data-src="zal#MUST stick to conventional query parameters; zal#SHOULD design simple query languages using query parameters; zal#SHOULD design complex query languages using JSON; azurearch#Implement data pagination and filtering; whitehouse#Good URL examples; aip127#HTTP method and path; rfc9205#4.5.1"></footer>
+    <footer class="src" data-src="rfc9205#4.5.1; rfc9110#9.3; zal#MUST stick to conventional query parameters; zal#SHOULD design simple query languages using query parameters; zal#SHOULD design complex query languages using JSON; azurearch#Implement data pagination and filtering; whitehouse#Good URL examples; aip127#HTTP method and path"></footer>
   </article>
 
-  <article class="slide">
+  <article class="slide" data-tldr="query">
     <p class="slide__kicker">Parameter · Query · Abwägung</p>
     <h2>Was gegen fachliche Daten in der Query spricht</h2>
     <div class="slide__body">
       <div class="card card--bad">
           <ul>
-            <li>„URIs are intended to be shared, not secured.“ Server, Proxys und Clients loggen die URI. Sensible oder personenbezogene Daten gehören nicht hinein (RFC 9110 §17.9).</li>
+            <li>URIs werden von Servern, Proxys und Browsern geloggt oder angezeigt. Sensible Daten wie Passwörter, Tokens und API-Keys gehören deshalb in Header (z.&nbsp;B. <code>Authorization</code>) oder Body, nicht in die URI (RFC 9110 §17.9, OWASP).</li>
             <li>Query-Parameter sind Teil der Ressourcen-Identität und damit des Cache-Keys: Jede Kombination ist ein eigener Cache-Eintrag (Azure Architecture Center, zu Sortierung).</li>
-            <li>Ungültige oder unbekannte Parameter sollen abgelehnt werden: <code>400</code> bei ungültigem Wert, Fehler bei nicht unterstütztem Parameter (Azure REST API Guidelines).</li>
-            <li>Ein neues, optionales Feld im Request-Body ist eine kompatible Erweiterung (Zalando 107, für Schemas, die nur als Eingabe dienen). Ein fachlicher Wert muss nicht in die Query ausweichen, nur um den Body nicht zu ändern.</li>
-            <li>Passwörter, Tokens und API-Keys gehören nicht in die URL, weil sie in Server-Logs landen. Bei POST und PUT gehören sensible Daten in den Body (OWASP REST Security Cheat Sheet). OWASP zählt Zugangsdaten in der URL zu den Authentifizierungsfehlern (API2:2023).</li>
-            <li>Bei POST nutzen Request und Response dasselbe Ressourcen-Schema (Azure REST API Guidelines). Die Ressource steht im Body.</li>
+            <li>Ungültige oder unbekannte Parameter sollen abgelehnt werden: <code>400</code> bei ungültigem Wert, Fehler bei nicht unterstütztem Parameter (Azure REST).</li>
+            <li>Ein neues, optionales Feld im Request-Body ist eine kompatible Erweiterung (Zalando 107). Bei POST nutzen Request und Response dasselbe Ressourcen-Schema (Azure REST).</li>
           </ul>
         </div>
       <div class="card card--warn">
         <h3>Das ist eine Konvention, kein Standard</h3>
         <ul>
-          <li>RFC 9110 verbietet Query-Parameter bei POST nicht.</li>
-          <li>Google AIP-133 legt bei Create die Ressource in den Body und führt alle übrigen Felder, z. B. die ID, als Query-Parameter.</li>
-          <li>ADE-318 (Community-Guideline eines Einzelautors) erlaubt Query-Parameter bei POST („kann“) und empfiehlt den Payload („sollte“). Der Autor von ADE-318 warnt, dass Daten in Query und Body zugleich die Eingabe auf zwei Orte verteilen.</li>
+          <li>HTTP verbietet Query-Parameter bei POST, PUT, PATCH und DELETE nicht. Die Einschränkung ist eine Designkonvention dieser Präsentation.</li>
+          <li>Google AIP-133 führt bei Create alle Felder außer der Ressource, z. B. die ID, als Query-Parameter. ADE-318 (Community-Guideline eines Einzelautors) erlaubt Query-Parameter bei POST, empfiehlt aber den Payload. Beides übernimmt diese Präsentation nicht.</li>
         </ul>
       </div>
-      <p>Nur ein Schema nicht ändern zu müssen, ist keine Begründung der Quellen für Nutzdaten in der Query. Eine solche Abkürzung sollte im Team abgestimmt und in der API-Beschreibung dokumentiert sein. <span class="derived" data-why="Keine der geprüften Quellen behandelt diese Abwägung. Die Einordnung folgt aus Zalando 137 und 236 (Query für Suche, Filter, Sortierung, Pagination) und RFC 9110 §17.9 (Logging der URI).">Herleitung</span></p>
+      <p>Die Query ist keine Erweiterung des Bodys. Neue fachliche Felder kommen in den Body, auch wenn sich dafür das Schema ändert. Bei schreibenden Methoden sind Query-Parameter nur für Steuerung ohne fachlichen Inhalt gedacht, z. B. <code>?&#8288;dry_run=true</code>, und werden dokumentiert. <span class="derived" data-why="Eigene Designkonvention, abgeleitet aus der Methodensemantik (RFC 9110 §9.3), den Query-Konventionen von Zalando und der Empfehlung zu kompatiblen Schemaerweiterungen (Zalando 107). HTTP selbst schreibt diese Trennung nicht vor.">Herleitung</span></p>
+      <div class="grid grid--2">
+        <div class="card card--bad">
+          <h3>Nicht so</h3>
+<pre><code>POST /orders?priority=high
+
+{ "delivery_date": "2026-12-24" }</code></pre>
+        </div>
+        <div class="card card--ok">
+          <h3>Sondern</h3>
+<pre><code>POST /orders
+
+{ "priority": "high", "delivery_date": "2026-12-24" }</code></pre>
+        </div>
+      </div>
     </div>
-    <footer class="src" data-src="rfc9110#17.9; owasp#API2:2023; owaspcs#Sensitive information in HTTP requests; zal#SHOULD prefer compatible extensions; aip133#Create; ade318#Guidance; azurearch#Implement data pagination and filtering; azure#HTTP Query Parameters and Header Values; azure#Collections; azure#Common API Patterns; rfc9110#9.3.3"></footer>
+    <footer class="src" data-src="rfc9110#17.9; owasp#API2:2023; owaspcs#Sensitive information in HTTP requests; zal#SHOULD prefer compatible extensions; aip133#Create; ade318#Guidance; azurearch#Implement data pagination and filtering; azure#HTTP Query Parameters and Header Values; azure#Collections; azure#Common API Patterns; rfc9110#9.3; rfc9110#9.3.3"></footer>
   </article>
 
   <article class="slide" data-tldr="query">
     <p class="slide__kicker">Parameter · Entscheidungshilfe</p>
-    <h2>Path oder Query? Drei Fragen</h2>
+    <h2>Path, Query, Body oder Header? Vier Fragen</h2>
     <div class="slide__body">
       <ol>
-        <li><strong>Gibt es die Ressource ohne diesen Wert nicht?</strong> Ein Kunde ohne Kunden-ID ist nicht eindeutig: <strong>Path</strong>.</li>
-        <li><strong>Schränkt der Wert nur ein, ordnet oder gliedert er?</strong> Status, Sortierung, Seitengröße: <strong>Query</strong>.</li>
-        <li><strong>Kann der Wert weggelassen werden, und die Abfrage klappt technisch trotzdem?</strong> Dann ist er optional: <strong>Query</strong>. Fehlt er, gilt ein dokumentierter Standardwert, es gibt keinen Fehler.</li>
+        <li><strong>Identifiziert der Wert eine Ressource oder ihre fachliche Hierarchie?</strong> Dann <strong>Path</strong>.</li>
+        <li><strong>Wählt, filtert, sortiert oder paginiert der Wert Ressourcen oder ihre Repräsentation?</strong> Dann <strong>Query</strong>, vor allem bei GET.</li>
+        <li><strong>Gehört der Wert zu den fachlichen Eingabedaten oder zu einer Zustandsänderung?</strong> Dann <strong>Body</strong>. Bei GET und DELETE ist ein Body keine Standardlösung, dann die Operation passend modellieren.</li>
+        <li><strong>Beschreibt der Wert Protokoll-Metadaten oder standardisierte Bedingungen?</strong> Dann <strong>Header</strong>.</li>
       </ol>
       <table>
         <thead><tr><th>Beispiel</th><th>Ort</th></tr></thead>
@@ -1014,11 +1018,13 @@ HTTP/1.1 204 No Content</code></pre>
           <tr><td>Alle Verträge eines Kunden</td><td>Path (Unter-Collection): <code>/customers/42/contracts</code></td></tr>
           <tr><td>Nur aktive Verträge</td><td>Query: <code>?status=active</code></td></tr>
           <tr><td>Sortierung, Seitengröße</td><td>Query (<code>GET /orders</code> funktioniert auch ohne)</td></tr>
+          <tr><td>Lieferadresse oder Priorität einer neuen Bestellung</td><td>Body (<code>POST /orders</code>)</td></tr>
+          <tr><td>Bedingung</td><td>Header (z. B. <code>If-Match</code>)</td></tr>
         </tbody>
       </table>
-      <p>Die Fragen sind eine Zusammenfassung der Rollen von Path und Query in RFC 3986 und der Regel, dass die Query keine Pflichtparameter hat (Google AIP-132). <span class="derived" title="Schlussfolgerung dieser Präsentation aus den genannten Quellen, steht dort nicht wörtlich">Herleitung</span></p>
+      <p>Die Fragen beschreiben eine Designkonvention auf Grundlage von RFC 3986 und RFC 9110. Bei gewöhnlichen Collection-Abfragen sind Filter optional (Google AIP-132). Ob ein Parameter optional ist, entscheidet allein nicht über seinen Ort. <span class="derived" title="Schlussfolgerung dieser Präsentation aus den genannten Quellen, steht dort nicht wörtlich">Herleitung</span></p>
     </div>
-    <footer class="src" data-src="rfc3986#3.3; rfc3986#3.4; aip132#Request message; aip158#page_size"></footer>
+    <footer class="src" data-src="rfc3986#3.3; rfc3986#3.4; rfc9110#9.3.3; rfc9110#9.3.4; rfc9205#4.5.1; aip132#Request message; aip158#page_size"></footer>
   </article>
 
   <article class="slide" data-tldr="paths">
@@ -1035,14 +1041,14 @@ HTTP/1.1 204 No Content</code></pre>
         </div>
         <div class="card card--ok">
           <ul>
-            <li>Passt eine lesende Abfrage nicht in die URI (zu groß oder sensibel): <span class="m m--query">QUERY</span> statt <span class="m m--get">GET</span>, Daten im Body. Siehe Thema „Body“.</li>
+            <li>Passt eine lesende Abfrage nicht in die URI (zu groß oder sensibel): <span class="m m--query">QUERY</span> statt <span class="m m--get">GET</span>, Daten im Body. Wird QUERY noch nicht unterstützt, einen dokumentierten POST nutzen. Siehe Thema „Body“.</li>
             <li>Pfade normalisieren: keine doppelten Slashes, kein Slash am Ende. Server sollen Abweichungen robust behandeln.</li>
             <li>Browser-Grenze: etwa 2000 Zeichen URL-Länge, auf die Zalando hinweist.</li>
           </ul>
         </div>
       </div>
     </div>
-    <footer class="src" data-src="rfc9110#9.3.1; rfc9110#9.2.1; rfc9110#17.9; zal#MUST use normalized paths without empty path segments and trailing slashes; zal#SHOULD limit number of sub-resource levels; rfc9205#4.5.1; rfc10008"></footer>
+    <footer class="src" data-src="rfc9110#9.3.1; rfc9110#9.2.1; rfc9110#17.9; zal#MUST use normalized paths without empty path segments and trailing slashes; zal#SHOULD limit number of sub-resource levels; zal#MUST use HTTP methods correctly; rfc9205#4.5.1; rfc10008"></footer>
   </article>
 </section>
 
@@ -1059,17 +1065,18 @@ HTTP/1.1 204 No Content</code></pre>
         <thead><tr><th>Information</th><th>Ort</th><th>Beleg</th></tr></thead>
         <tbody>
           <tr><td>Um welche Ressource(n) geht es?</td><td>Path</td><td>RFC 3986 §3.3</td></tr>
-          <tr><td>Einschränken, sortieren, paginieren</td><td>Query</td><td>RFC 3986 §3.4, Zalando</td></tr>
-          <tr><td>Neuer oder geänderter Zustand der Ressource</td><td>Body</td><td>RFC 9110 §9.3.4, Fielding 5.1.5</td></tr>
+          <tr><td>Suchen, filtern, sortieren, paginieren, vor allem bei GET</td><td>Query</td><td>RFC 3986 §3.4, RFC 9205 §4.5.1, Zalando <span class="derived" data-why="Dass die Query vor allem bei GET genutzt wird, ist die Designkonvention dieser Präsentation. HTTP verbietet Query-Parameter bei anderen Methoden nicht.">Herleitung</span></td></tr>
+          <tr><td>Fachliche Nutzdaten, neuer oder geänderter Zustand, strukturierte Abfragen</td><td>Body</td><td>RFC 9110 §9.3.3 bis §9.3.4, RFC 5789, RFC 10008</td></tr>
           <tr><td>Format und Bedingungen (Content-Type, If-Match)</td><td>Header</td><td>RFC 9110 §8.3, §13.1.1</td></tr>
         </tbody>
       </table>
+      <p>Fachliche Nutzdaten werden nicht auf Query und Body verteilt. Diese Trennung ist eine Designkonvention.</p>
       <ul>
         <li>Nachrichten sollen <strong>selbstbeschreibend</strong> sein: Der Body kommt mit <code>Content-Type</code>, nicht als unbekanntes Format.</li>
         <li>Zalando: JSON mit einem Objekt als Top-Level, damit sich das Schema später kompatibel erweitern lässt.</li>
       </ul>
     </div>
-    <footer class="src" data-src="rfc3986#3.3; rfc3986#3.4; rfc9110#9.3.4; fielding#5.1.5; rfc9110#8.3; rfc9110#13.1.1; zal#MUST use JSON as payload data interchange format"></footer>
+    <footer class="src" data-src="rfc3986#3.3; rfc3986#3.4; rfc9205#4.5.1; rfc9110#9.3.3; rfc9110#9.3.4; rfc5789#2; rfc10008; fielding#5.1.5; rfc9110#8.3; rfc9110#13.1.1; zal#MUST use JSON as payload data interchange format"></footer>
   </article>
 
   <article class="slide">
@@ -1080,7 +1087,8 @@ HTTP/1.1 204 No Content</code></pre>
         <div class="card card--ok">
           <h3>Body</h3>
           <ul>
-            <li>Der Wert ist Teil des <strong>Zustands</strong> der Ressource (Name, Betrag, Status als Feld).</li>
+            <li>Der Wert ist Teil der <strong>fachlichen Eingabedaten</strong> oder des Ressourcenzustands (Name, Betrag, Lieferadresse). Auch optionale fachliche Felder gehören in den Body.</li>
+            <li>Die Query darf den Request-Body nicht um weitere fachliche Nutzdaten ergänzen. <span class="derived" data-why="Designkonvention dieser Präsentation, abgeleitet aus der Methodensemantik (RFC 9110 §9.3.3 und §9.3.4) und Zalando 107 (ein neues optionales Feld im Body ist eine kompatible Erweiterung).">Herleitung</span></li>
             <li>Der Wert ist <strong>groß oder strukturiert</strong> (verschachtelte Objekte, Listen).</li>
             <li>Der Wert ist <strong>sensibel</strong> und darf nicht in URIs landen.</li>
           </ul>
@@ -1095,7 +1103,7 @@ HTTP/1.1 204 No Content</code></pre>
         </div>
       </div>
     </div>
-    <footer class="src" data-src="rfc9110#9.3.1; rfc9110#9.3.5; rfc9110#9.3.4; rfc3986#3.3"></footer>
+    <footer class="src" data-src="rfc9110#9.3.1; rfc9110#9.3.3; rfc9110#9.3.4; rfc9110#9.3.5; rfc3986#3.3; zal#SHOULD prefer compatible extensions"></footer>
   </article>
 
   <article class="slide">
@@ -1163,13 +1171,13 @@ GET /orders?status=open&amp;sort=-created_at&amp;limit=20</code></pre>
     <p class="slide__kicker">Filter · Grundregel</p>
     <h2>Ein Request ohne Query muss in der Regel funktionieren</h2>
     <div class="slide__body">
-      <p class="lead">Die URI ohne Query funktioniert in der Regel. Query-Parameter schränken die Antwort nur ein.</p>
+      <p class="lead">Eine gewöhnliche Collection-Abfrage funktioniert auch ohne Query. Die Query wählt, ordnet oder gliedert die Ergebnisse.</p>
 <pre><code>GET /orders                          <span class="c"># alle, erste Seite mit Standardgröße</span>
 GET /orders?status=open              <span class="c"># Teilmenge davon</span>
 GET /orders?status=open&amp;limit=20     <span class="c"># Teilmenge, kleinere Seite</span></code></pre>
       <ul>
-        <li><strong>Keine Pflichtparameter in der Query.</strong> Google AIP-132: Eine Listen-Anfrage darf außer der Eltern-Ressource (im Pfad) keine Pflichtfelder haben.</li>
-        <li><strong>Query-Parameter verengen, sie ändern nicht, was die Ressource ist.</strong> Ohne Parameter liefert <code>GET /orders</code> die Collection, mit Parametern eine Teilmenge davon. Fehlt ein Parameter, gilt ein dokumentierter Standardwert und es gibt keinen Fehler.</li>
+        <li><strong>Bei gewöhnlichen Collection-GETs</strong> sollen Such-, Filter-, Sortier- und Pagination-Parameter optional sein. Google AIP-132 formuliert das für Standard-List-Operationen. Ein eigener Suchendpunkt mit fachlich notwendigem Suchbegriff ist eine begründete Ausnahme (siehe <a href="#/15/5">berechtigte Ausnahmen</a>).</li>
+        <li><strong>Query-Parameter verengen die Collection auf eine Teilmenge.</strong> Ohne Parameter liefert <code>GET /orders</code> die ganze Collection. Fehlt ein Parameter, gilt ein dokumentierter Standardwert und es gibt keinen Fehler.</li>
         <li><strong>Seitengröße ist nie Pflicht.</strong> Fehlt sie, wählt die API einen dokumentierten Standardwert und liefert <em>keinen Fehler</em>. Zu große Werte werden auf das Maximum begrenzt (AIP-158).</li>
         <li><strong>Der Pfad allein ist eine gültige URI</strong> der Collection. Die Query verengt nur die Sicht. <span class="derived" data-why="RFC 3986 §3.3 und §3.4: Pfad und Query identifizieren die Ressource gemeinsam. Dass die Query nur einschränkt und der Pfad allein immer funktioniert, folgt aus AIP-132 und AIP-158 für Listen. Für andere Ressourcen ist es eine Konvention, die dokumentiert sein sollte.">Herleitung</span></li>
         <li><strong>Pagination ist Pflicht</strong> für Listen, die potenziell größer als einige hundert Einträge sind: Schutz des Service vor Überlast.</li>
@@ -1187,14 +1195,14 @@ GET /orders?status=open&amp;limit=20     <span class="c"># Teilmenge, kleinere S
         <tbody>
           <tr><td><code>GET /orders</code></td><td><code>200</code>, erste Seite mit Standardgröße, stabile Sortierung</td></tr>
           <tr><td><code>GET /orders?status=open</code></td><td><code>200</code>, gefilterte erste Seite</td></tr>
-          <tr><td><code>GET /orders?status=open</code> (ohne Treffer)</td><td><code>200</code> mit leerer Liste <span class="derived" title="Schlussfolgerung dieser Präsentation aus den genannten Quellen, steht dort nicht wörtlich">Herleitung</span></td></tr>
+          <tr><td><code>GET /orders?status=open</code> (ohne Treffer)</td><td><code>200</code> mit leerer Liste (Zalando 148)</td></tr>
           <tr><td><code>GET /orders?limit=100000</code></td><td><code>200</code>, auf das Maximum begrenzt (AIP-158)</td></tr>
           <tr><td><code>GET /orders?limit=-1</code></td><td><code>400</code> Bad Request (AIP-158 verlangt hier einen Fehler)</td></tr>
-          <tr><td><code>GET /orders/4711?status=open</code></td><td>Filter auf einem Element ergibt keinen Sinn: ignorieren oder <code>400</code>, aber dokumentieren <span class="derived" title="Schlussfolgerung dieser Präsentation aus den genannten Quellen, steht dort nicht wörtlich">Herleitung</span></td></tr>
+          <tr><td><code>GET /orders/4711?status=open</code></td><td><code>400</code>, weil das Element diesen Parameter nicht unterstützt</td></tr>
         </tbody>
       </table>
     </div>
-    <footer class="src" data-src="aip158#page_size; aip132#Request message; rfc9110#15.3.1; rfc9110#15.5.1"></footer>
+    <footer class="src" data-src="aip158#page_size; aip132#Request message; azure#Collections; zal#MUST use HTTP methods correctly; rfc9110#15.3.1; rfc9110#15.5.1"></footer>
   </article>
 
   <article class="slide">
@@ -1205,7 +1213,7 @@ GET /orders?status=open&amp;limit=20     <span class="c"># Teilmenge, kleinere S
         <thead><tr><th>Grund</th><th>Besser so</th></tr></thead>
         <tbody>
           <tr><td>Der Bezug ist <strong>fachlich zwingend</strong> (Bestellung, Kunde)</td><td>Als <strong>Path</strong> modellieren: <code>/orders/{id}/documents</code> statt <code>/documents?order_id=…</code></td></tr>
-          <tr><td>Ergebnis hängt von der <strong>Berechtigung</strong> ab</td><td>Aus Token bzw. Request-Kontext ableiten, nicht als Pflicht-Query. Alle Nutzer mit Recht sehen dieselbe Liste.</td></tr>
+          <tr><td>Ergebnis hängt von der <strong>Berechtigung</strong> ab</td><td>Der Server filtert anhand des Tokens, nicht über eine Pflicht-Query.</td></tr>
           <tr><td>Reiner <strong>Suchendpunkt</strong>, ohne Suchbegriff sinnlos</td><td>Eigener Endpunkt mit Pflicht-<code>q</code> ist vertretbar; dann <code>400</code> bei fehlendem Wert</td></tr>
           <tr><td>Sehr <strong>große</strong> Datenmenge</td><td>Kein Pflichtfilter, sondern Pagination mit kleinem Standardwert</td></tr>
         </tbody>
@@ -1231,7 +1239,7 @@ GET /orders?status=open&amp;limit=20     <span class="c"># Teilmenge, kleinere S
 GET /orders?cursor={cursor}
 → 200 OK  <span class="c"># nächste Seite; fehlt next_cursor, ist die Liste zu Ende</span></code></pre>
       <ul>
-        <li>Zalando bevorzugt <strong>Cursor-basierte</strong> Pagination gegenüber Offset: effizienter bei großen Datenmengen, keine Duplikate oder Lücken, wenn zwischen zwei Abrufen Zeilen hinzukommen oder entfallen.</li>
+        <li>Es gibt Offset- und Cursor-basierte Pagination, Zalando bevorzugt Cursor. Bei beiden können Einträge doppelt kommen oder fehlen, wenn sich die Daten zwischen zwei Abrufen ändern. Wie man das abfängt, hängt vom Verfahren ab. <span class="derived" data-why="Zalando 160 nennt Duplikate und Lücken ausdrücklich nur für Offset. Dass sie auch bei Cursor auftreten können, etwa wenn sich ein Sortierwert zwischen zwei Abrufen ändert, ist eine Schlussfolgerung dieser Präsentation.">Herleitung</span></li>
         <li>Offset ist weiter verbreitet und erlaubt das Springen auf eine Seite. Beides sind Abwägungen.</li>
         <li>Cursor sind <strong>undurchsichtig</strong>: Clients dürfen sie nicht zerlegen oder selbst bauen, sonst werden Interna Teil der API.</li>
         <li>Das Ende der Collection erkennt der Client am <strong>Fehlen</strong> des Folge-Tokens.</li>
@@ -1264,31 +1272,34 @@ GET /orders?cursor={cursor}
           <h3>Methoden</h3>
           <ul>
             <li>GET sicher, kein Body</li>
-            <li>POST legt an: 201 + Location</li>
-            <li>PUT ersetzt, idempotent, ggf. If-Match</li>
-            <li>DELETE idempotent, 204</li>
+            <li>POST verarbeitet, 201 + Location nur bei Neuanlage</li>
+            <li>PUT ersetzt oder erzeugt (Neuanlage: 201), idempotent</li>
+            <li>PATCH ändert teilweise, nicht generell idempotent</li>
+            <li>DELETE idempotent, Antwort 204, 200 oder 202</li>
+            <li>QUERY: sichere Abfrage mit Body, Unterstützung vorher prüfen</li>
           </ul>
         </div>
         <div class="card">
           <h3>Parameter</h3>
           <ul>
-            <li>Path = Identität, Query = Sicht</li>
-            <li>Body = Zustand der Ressource</li>
+            <li>Path = Identität, Query-Parameter = Auswahl (vor allem GET)</li>
+            <li>Body = Repräsentation der Ressource mit den fachlichen Nutzdaten. Query-Parameter erweitern den Body nicht.</li>
+            <li>Query-Parameter bei POST, PUT, PATCH und DELETE nur als begründete Ausnahme</li>
             <li>Keine sensiblen Daten in der URI</li>
           </ul>
         </div>
         <div class="card">
           <h3>Filter</h3>
           <ul>
-            <li>Alle Query-Parameter sind optional</li>
+            <li>Filter bei gewöhnlichen Collection-GETs sind optional</li>
             <li>Pagination mit Standardwerten von Anfang an</li>
-            <li>Pflichtbezug als Path, nicht als Query</li>
+            <li>Fester Bezug auf eine übergeordnete Ressource als Path (<code>/orders/{id}/documents</code>)</li>
             <li>Ausnahmen bewusst und dokumentiert</li>
           </ul>
         </div>
       </div>
     </div>
-    <footer class="src" data-src="zal#MUST keep URLs verb-free; rfc9110#9.3; rfc3986#3.4; aip132#Request message; aip158#page_size"></footer>
+    <footer class="src" data-src="zal#MUST keep URLs verb-free; rfc9110#9.3; rfc9110#9.3.4; rfc9110#9.3.5; rfc5789#2; rfc10008; rfc3986#3.4; rfc9205#4.5.1; zal#MUST stick to conventional query parameters; aip132#Request message; aip158#page_size"></footer>
   </article>
 </section>
 
@@ -1311,7 +1322,7 @@ GET /orders?cursor={cursor}
         <li><strong>Normen und Webquellen</strong> wurden am 23.11.2026 geprüft. Die Abschnittsnummern der RFCs stammen aus den Online-Fassungen.</li>
         <li><strong>Bücher:</strong> Starke (10. Auflage 2024). Der REST-Abschnitt 4.4.15 (S. 117 bis 119) stammt von Stefan Tilkov, daher „Tilkov in Starke“.</li>
         <li><strong>Herleitung</strong> kennzeichnet Schlussfolgerungen. Sie sind begründet, stehen aber nicht wörtlich in einer Quelle.</li>
-        <li><strong>Guidelines ≠ Normen:</strong> Zalando und Google AIP sind Empfehlungen für deren eigene Kontexte. Wo sie sich unterscheiden (Singular/Plural, Verben, HATEOAS), steht das auf den Folien. Maßgeblich bleiben die Regeln deines eigenen Teams.</li>
+        <li><strong>Guidelines ≠ Normen:</strong> Zalando und Google AIP sind Empfehlungen für deren eigene Kontexte. Wo sie sich unterscheiden, steht das auf den Folien. Maßgeblich bleiben die Regeln deines eigenen Teams.</li>
         <li><strong>Lizenzen:</strong> Dieses Deck von Michael Hamburger steht unter <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> (Datei <code>LICENSE</code>). Zitate und Inhalte Dritter bleiben unter ihrer jeweiligen Lizenz und sind nicht von dieser Lizenz erfasst. Zitate sind teils gekürzt oder ins Deutsche übertragen. Die Lizenz je Quelle steht im Quellenverzeichnis.</li>
         <li><strong>RFC 10008 (QUERY)</strong> ist neu. Die Unterstützung in Gateways, API-Beschreibungen und Clients wurde nicht geprüft.</li>
       </ul>

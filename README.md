@@ -2,7 +2,7 @@
 
 Eine Präsentation zum Entwurf von RESTful APIs: Ressourcen und ihre Benennung, HTTP-Methoden (GET, POST, PUT, DELETE, QUERY), Path- und Query-Parameter, Request-Body sowie Filter und Pagination.
 
-Ziel ist eine klare, einfache Linie: Jede Information hat genau einen Platz (**Path = Identität, Query = Sicht, Body = Zustand**), und wer sie sucht, weiß wo. Jede Aussage ist mit Quellen belegt, vor allem mit RFCs (RFC 9110, RFC 3986, RFC 10008), Fieldings Dissertation und etablierten Guidelines (Zalando, Google AIP, Microsoft Azure, OWASP). Wo Quellen sich widersprechen, steht das auf der Folie. Eigene Schlussfolgerungen sind als „Herleitung“ gekennzeichnet.
+Ziel ist eine klare, einfache Linie: Jede Information hat genau einen Platz (**Path = Identität, Query = Auswahl, Body = Repräsentation**), und wer sie sucht, weiß wo. Jede Aussage ist mit Quellen belegt, vor allem mit RFCs (RFC 9110, RFC 3986, RFC 10008), Fieldings Dissertation und etablierten Guidelines (Zalando, Google AIP, Microsoft Azure, OWASP). Wo Quellen sich widersprechen, steht das auf der Folie. Eigene Schlussfolgerungen sind als „Herleitung“ gekennzeichnet.
 
 Ein TLDR-Modus zeigt nur die fünf wichtigsten Regeln und die Folien, die sie begründen.
 
