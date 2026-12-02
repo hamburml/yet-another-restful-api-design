@@ -25,7 +25,7 @@
       full: 'RFC 3986: Uniform Resource Identifier (URI): Generic Syntax. Berners-Lee, Fielding, Masinter, Januar 2005',
       url: 'https://www.rfc-editor.org/rfc/rfc3986.html',
       license: '© The Internet Society (2005) (Copyright-Hinweis im RFC-Text).',
-      status: 'Online-Fassung eingesehen (§1.1, §1.1.3, §1.2.2, §3 Syntax, §3.2.3 Port, §3.3 Path, §3.4 Query, §6.2.2 Normalisierung).'
+      status: 'Online-Fassung eingesehen (§1.1, §1.1.3, §1.2.2, §3 Syntax, §3.2.3 Port, §3.3 Path, §3.4 Query, §3.5 Fragment, §6.2.2 Normalisierung).'
     },
     rfc10008: {
       group: 'Normen (IETF)', short: 'RFC 10008', anchor: true,
@@ -39,7 +39,7 @@
       full: 'RFC 5789: PATCH Method for HTTP. Dusseault, Snell, März 2010 (Standards Track)',
       url: 'https://www.rfc-editor.org/rfc/rfc5789.html',
       license: '© IETF Trust und die Autoren, Bedingungen laut BCP 78 und IETF Trust Legal Provisions (Copyright-Hinweis im RFC-Text).',
-      status: 'Online-Fassung eingesehen am 29.11.2026 (§1 Introduction).'
+      status: 'Online-Fassung eingesehen am 29.11.2026 (§1 Introduction), §2 The PATCH Method am 02.12.2026.'
     },
     fielding: {
       group: 'Fachliteratur', short: 'Fielding 2000',
@@ -82,7 +82,7 @@
       url: 'https://opensource.zalando.com/restful-api-guidelines/',
       license: 'CC BY 4.0 (Repository zalando/restful-api-guidelines, Datei LICENSE). Zitate sind teils gekürzt oder ins Deutsche übertragen.',
       licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
-      status: 'Online eingesehen (Kapitel URLs, Hypermedia, Pagination, Header).'
+      status: 'Online eingesehen (Kapitel URLs, HTTP-Requests, Hypermedia, Pagination, Header).'
     },
     owaspcs: {
       group: 'Guidelines', short: 'OWASP REST Cheat Sheet',
@@ -210,7 +210,7 @@
       group: 'Standards (IETF)',
       full: 'RFC 3986: Uniform Resource Identifier (URI): Generic Syntax. Berners-Lee, Fielding, Masinter, January 2005',
       license: '© The Internet Society (2005) (copyright notice in the RFC text).',
-      status: 'Online version reviewed (§1.1, §1.1.3, §1.2.2, §3 Syntax Components, §3.2.3 Port, §3.3 Path, §3.4 Query, §6.2.2 Normalization).'
+      status: 'Online version reviewed (§1.1, §1.1.3, §1.2.2, §3 Syntax Components, §3.2.3 Port, §3.3 Path, §3.4 Query, §3.5 Fragment, §6.2.2 Normalization).'
     },
     rfc10008: {
       group: 'Standards (IETF)',
@@ -222,7 +222,7 @@
       group: 'Standards (IETF)',
       full: 'RFC 5789: PATCH Method for HTTP. Dusseault, Snell, March 2010 (Standards Track)',
       license: '© IETF Trust and the authors, terms according to BCP 78 and IETF Trust Legal Provisions (copyright notice in the RFC text).',
-      status: 'Online version reviewed on 29 Nov 2026 (§1 Introduction).'
+      status: 'Online version reviewed on 29 Nov 2026 (§1 Introduction), §2 The PATCH Method on 2 Dec 2026.'
     },
     fielding: {
       group: 'Technical literature',
@@ -258,7 +258,7 @@
       group: 'Guidelines',
       full: 'Zalando RESTful API and Event Guidelines (rule titles are given in the chip)',
       license: 'CC BY 4.0 (repository zalando/restful-api-guidelines, file LICENSE). Quotes are partly shortened.',
-      status: 'Reviewed online (chapters URLs, Hypermedia, Pagination, Header).'
+      status: 'Reviewed online (chapters URLs, HTTP requests, Hypermedia, Pagination, Header).'
     },
     owaspcs: {
       group: 'Guidelines',
