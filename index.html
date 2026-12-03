@@ -56,7 +56,7 @@
           <ul>
             <li><strong>Normen (RFC):</strong> beschreiben verbindliches HTTP-/URI-Verhalten.</li>
             <li><strong>Bücher und Guidelines:</strong> Empfehlungen. Wo sich Quellen widersprechen, steht das auf der Folie.</li>
-            <li><span class="derived" title="Schlussfolgerung dieser Präsentation aus den genannten Quellen, steht dort nicht wörtlich">Herleitung</span> markiert Schlussfolgerungen, die nicht wörtlich in der Quelle stehen.</li>
+            <li><span class="derived" title="Schlussfolgerung aus den genannten Quellen">Herleitung</span> markiert Schlussfolgerungen, die nicht wörtlich in der Quelle stehen.</li>
             <li>Die Chips unten sind Links zur Quelle; Details im <em>Quellenverzeichnis</em> am Ende.</li>
           </ul>
         </div>
@@ -80,7 +80,7 @@
         <thead><tr><th>Regel</th><th>Nicht so</th><th>Sondern</th></tr></thead>
         <tbody>
           <tr>
-            <td><strong>1. HTTP-Methoden nach ihrer Semantik</strong><br>GET liest, POST verarbeitet eine Repräsentation (<code>201</code> + <code>Location</code> nur bei Neuanlage), PUT ersetzt oder erzeugt, PATCH ändert teilweise, DELETE entfernt (nicht zwingend physisch). GET und DELETE grundsätzlich ohne Body.</td>
+            <td><strong>1. HTTP-Methoden nach ihrer Semantik</strong><br>GET liest, POST verarbeitet die gesendeten Daten (<code>201</code> + <code>Location</code> nur bei Neuanlage), PUT ersetzt oder erzeugt, PATCH ändert teilweise, DELETE entfernt (nicht zwingend physisch). GET und DELETE grundsätzlich ohne Body.</td>
             <td><code>POST /order-service</code> mit <code>operation=getItems</code> im Body</td>
             <td><code>GET /orders/4711/items</code></td>
           </tr>
@@ -394,7 +394,7 @@ https://www.example.org/books/0-395-36341-1  <span class="c"># URI und URL: Name
     <div class="slide__body">
       <ul>
         <li>URIs benennen <strong>Ressourcen</strong> (Nomen), die Aktion steckt in der HTTP-Methode. <em>Zalando: URLs verb-free</em></li>
-        <li>Methoden werden gemäß ihrer <strong>Semantik</strong> verwendet: GET liest, POST verarbeitet eine Repräsentation (z. B. Anlegen in einer Collection), PUT ersetzt, DELETE löscht. <em>RFC 9110 §9.3</em></li>
+        <li>Methoden werden gemäß ihrer <strong>Semantik</strong> verwendet: GET liest, POST verarbeitet die gesendeten Daten (z. B. Anlegen in einer Collection), PUT ersetzt, DELETE löscht. <em>RFC 9110 §9.3</em></li>
         <li><strong>Statuscodes</strong> sagen, was passiert ist, statt immer 200. <em>Fowler: Level 2</em></li>
         <li>Der Server hält <strong>keinen Sitzungszustand</strong> für den Client. <em>Fielding 5.1.3</em></li>
         <li>Antworten tragen <strong>Metadaten</strong> (Content-Type, Cache-Header, Location) in den Headern. Die fachlichen Daten stehen in der <strong>Repräsentation</strong> (Body), die Metadaten beschreiben sie. <em>RFC 9110 §3.2, §8.1, §8.2, §8.3, §10.2.2</em></li>
@@ -553,7 +553,7 @@ GET /orders/active    <span class="c"># Untermenge: nur aktive Bestellungen</spa
       <p class="lead">Empfehlung bleibt der Filter in der Query. Eine Untermenge im Pfad ist ein Randfall, kein gleichwertiger Weg.</p>
       <ul>
         <li><strong>Untermengen im Pfad sind möglich, aber nicht empfohlen:</strong> <code>/clothes</code> ist eine Menge, <code>/clothes/green</code> die Untermenge der grünen Kleidung, und die ist selbst eine Ressource. Zalando fordert, dass „each sub-path is a valid reference to a resource or a set of resources“. Fielding: Eine Ressource ist ein „conceptual mapping to a set of entities“, auch „a collection of other resources“. Die Query bleibt die flexiblere Wahl, weil sich dort mehrere Filter kombinieren lassen und ein Filter später ergänzt werden kann. <span class="derived" data-why="Zalando 143 und Fielding 5.2.1.1 sagen, dass eine Menge von Ressourcen selbst eine Ressource ist. Dass eine Untermenge wie clothes/green ein zulässiger Pfad ist, ist die Anwendung auf dieses Beispiel. Keine Quelle sagt ausdrücklich, ob ein Zustandswort im Pfad stehen darf. Die Beispiele sind von dieser Präsentation.">Herleitung</span></li>
-        <li>Ein Adjektiv beschreibt in der Regel einen <strong>Zustand</strong>. Zustände ändern sich: Eine einzelne Bestellung wäre mal unter <code>/open-orders/4711</code>, mal unter <code>/closed-orders/4711</code> erreichbar. Die Identität der einzelnen Ressource soll stabil bleiben, deshalb steht der Zustand nicht vor der ID. <span class="derived" title="Schlussfolgerung dieser Präsentation aus den genannten Quellen, steht dort nicht wörtlich">Herleitung</span></li>
+        <li>Ein Adjektiv beschreibt in der Regel einen <strong>Zustand</strong>. Zustände ändern sich: Eine einzelne Bestellung wäre mal unter <code>/open-orders/4711</code>, mal unter <code>/closed-orders/4711</code> erreichbar. Die Identität der einzelnen Ressource soll stabil bleiben, deshalb steht der Zustand nicht vor der ID. <span class="derived" title="Schlussfolgerung aus den genannten Quellen">Herleitung</span></li>
         <li><strong>Zustand ist ein Feld der Ressource:</strong> Google AIP-216: „Resources needing to communicate their state should use an enum, which should be called State.“ Der Zustand (z. B. <code>ACTIVE</code>) steht im Body der Bestellung. Ändern lässt er sich nach AIP-216 nicht per „update“, sondern über eine Zustandsübergangs-Aktion, z. B. <code>POST …/books/*:publish</code>.</li>
       </ul>
     </div>
@@ -595,7 +595,7 @@ GET /orders?status=open&amp;customer_id=42</code></pre>
         <li><strong>Teil eines Fachbegriffs:</strong> Wenn das Wort kein Zustand ist, sondern die Ressource benennt (z. B. <code>/shipment-orders</code> als Begriff für „Versandaufträge“), ist es Teil des Nomens. Zalando fordert genau diese fachliche Benennung.</li>
         <li><strong>Pseudo-Identifier statt Adjektiv:</strong> Zalando erlaubt für Ressourcen, deren ID sich aus der Autorisierung ergibt, den Platzhalter <code>self</code> anstelle der ID (z. B. <code>/customers/self</code>). Das ist ein fester Bezeichner, kein Zustandswort im Pfad.</li>
         <li><strong>Zusatz ohne Gegenstück weglassen:</strong> Ein Adjektiv ist nur sinnvoll, wenn es etwas unterscheidet. Gibt es zu <code>/shared-proxy-settings</code> keine „unshared“ Einstellungen, genügt <code>/proxy-settings</code> (nach dem Beispiel <code>SharedProxySettings</code> aus AIP-190). Google AIP-190: „Adjectives can often be omitted if there is no corresponding message without the adjective.“ Gegengewicht ebenfalls AIP-190: zu allgemeine Namen vermeiden, der Name soll das Konzept klar beschreiben. <span class="derived" data-why="AIP-190 nennt diese Regel bei Message-Namen (Typnamen in Protobuf). Die Übertragung auf Ressourcennamen im Pfad ist die Einordnung dieser Präsentation. Das Beispiel steht dort als Typname SharedProxySettings.">Herleitung</span></li>
-        <li><strong>Ehrliche Einordnung:</strong> Keine der geprüften Quellen formuliert „keine Adjektive in URIs“ als eigene Regel. Die Empfehlung folgt aus den Regeln zu Pfad und Query, den Aussagen über domänenspezifische Namen und AIP-190 (überflüssige Adjektive weglassen, dort für Message-Namen). <span class="derived" title="Schlussfolgerung dieser Präsentation aus den genannten Quellen, steht dort nicht wörtlich">Herleitung</span></li>
+        <li><strong>Ehrliche Einordnung:</strong> Keine der geprüften Quellen formuliert „keine Adjektive in URIs“ als eigene Regel. Die Empfehlung folgt aus den Regeln zu Pfad und Query, den Aussagen über domänenspezifische Namen und AIP-190 (überflüssige Adjektive weglassen, dort für Message-Namen). <span class="derived" title="Schlussfolgerung aus den genannten Quellen">Herleitung</span></li>
       </ul>
       <table>
         <thead><tr><th>Wort</th><th>Rolle</th><th>Ort</th></tr></thead>
@@ -623,7 +623,7 @@ GET /orders?status=open&amp;customer_id=42</code></pre>
         <thead><tr><th>Methode</th><th>Bedeutung</th><th>sicher (safe)</th><th>idempotent</th><th>Body im Request</th></tr></thead>
         <tbody>
           <tr><td><span class="m m--get">GET</span></td><td>Repräsentation abrufen</td><td><span class="pill pill--yes">ja</span></td><td><span class="pill pill--yes">ja</span></td><td>nein (technisch möglich, wird aber oft abgelehnt)</td></tr>
-          <tr><td><span class="m m--post">POST</span></td><td>Repräsentation verarbeiten, z. B. anlegen</td><td><span class="pill pill--no">nein</span></td><td><span class="pill">nicht generell</span></td><td>ja</td></tr>
+          <tr><td><span class="m m--post">POST</span></td><td>Daten entgegennehmen und verarbeiten, z. B. anlegen</td><td><span class="pill pill--no">nein</span></td><td><span class="pill">nicht generell</span></td><td>ja</td></tr>
           <tr><td><span class="m m--put">PUT</span></td><td>Zustand ersetzen oder anlegen</td><td><span class="pill pill--no">nein</span></td><td><span class="pill pill--yes">ja</span></td><td>ja</td></tr>
           <tr><td><span class="m m--patch">PATCH</span></td><td>Teiländerung anwenden</td><td><span class="pill pill--no">nein</span></td><td><span class="pill">nicht generell</span></td><td>ja</td></tr>
           <tr><td><span class="m m--delete">DELETE</span></td><td>Ressource entfernen (nicht zwingend physisch)</td><td><span class="pill pill--no">nein</span></td><td><span class="pill pill--yes">ja</span></td><td>nein (technisch möglich, wird aber oft abgelehnt)</td></tr>
@@ -757,9 +757,9 @@ GET /orders/4711/items           <span class="c"># Unter-Collection</span>
 
   <article class="slide">
     <p class="slide__kicker">Methode</p>
-    <h2><span class="m m--post">POST</span> verarbeitet eine Repräsentation</h2>
+    <h2><span class="m m--post">POST</span> nimmt Daten zur Verarbeitung entgegen</h2>
     <div class="slide__body">
-      <p class="lead">Die Ziel-Ressource verarbeitet die mitgesendete Repräsentation nach ihrer eigenen Semantik. Typisch: ein neues Element in einer Collection anlegen.</p>
+      <p class="lead">POST schickt Daten (den Body, die „Repräsentation“) an eine Ressource. Was daraus wird, bestimmt die Ressource selbst. Typisch: ein neues Element in einer Collection anlegen.</p>
 <pre><code>POST /orders HTTP/1.1
 Content-Type: application/json
 
@@ -782,7 +782,7 @@ Location: /orders/4712</code></pre>
         <li>eine neue Ressource anlegen, die der Server noch nicht identifiziert hat,</li>
         <li>Daten an die Repräsentation einer bestehenden Ressource anhängen.</li>
       </ul>
-      <p>Wer jede Operation auf <code>POST /service</code> abbildet, landet auf Level 0 des Reifegradmodells. Nutze POST, wenn keine spezifischere Methode passt. <span class="derived" title="Schlussfolgerung dieser Präsentation aus den genannten Quellen, steht dort nicht wörtlich">Herleitung</span></p>
+      <p>Wer jede Operation auf <code>POST /service</code> abbildet, landet auf Level 0 des Reifegradmodells. Nutze POST, wenn keine spezifischere Methode passt. <span class="derived" title="Schlussfolgerung aus den genannten Quellen">Herleitung</span></p>
     </div>
     <footer class="src" data-src="rfc9110#9.3.3; fowler"></footer>
   </article>
@@ -793,7 +793,7 @@ Location: /orders/4712</code></pre>
     <div class="slide__body">
       <ul>
         <li>RFC 9110 zählt nur PUT, DELETE und die sicheren Methoden zu den idempotenten. POST gehört nicht dazu.</li>
-        <li>Idempotente Methoden dürfen nach einem Verbindungsabbruch automatisch wiederholt werden. Bei POST kann eine Wiederholung ein <strong>Duplikat</strong> erzeugen (zwei Bestellungen). <span class="derived" title="Schlussfolgerung dieser Präsentation aus den genannten Quellen, steht dort nicht wörtlich">Herleitung</span></li>
+        <li>Idempotente Methoden dürfen nach einem Verbindungsabbruch automatisch wiederholt werden. Bei POST kann eine Wiederholung ein <strong>Duplikat</strong> erzeugen (zwei Bestellungen). <span class="derived" title="Schlussfolgerung aus den genannten Quellen">Herleitung</span></li>
         <li>Abhilfe laut Zalando: optional einen <code>Idempotency-Key</code>-Header unterstützen, damit der Server Wiederholungen erkennt. Das ist dort als optional („kann“) eingestuft.</li>
         <li>Alternative: Der Client vergibt die ID und nutzt <span class="m m--put">PUT</span> (siehe nächste Folie). Zalando rät allerdings, IDs vom Server vergeben zu lassen und PUT vor allem zum Ändern zu nutzen.</li>
       </ul>
@@ -979,7 +979,7 @@ HTTP/1.1 204 No Content</code></pre>
         <h3>Das ist eine Konvention, kein Standard</h3>
         <ul>
           <li>HTTP verbietet Query-Parameter bei POST, PUT, PATCH und DELETE nicht. Die Einschränkung ist eine Designkonvention dieser Präsentation.</li>
-          <li>Google AIP-133 führt bei Create alle Felder außer der Ressource, z. B. die ID, als Query-Parameter. ADE-318 (Community-Guideline eines Einzelautors) erlaubt Query-Parameter bei POST, empfiehlt aber den Payload. Beides übernimmt diese Präsentation nicht.</li>
+          <li>Google AIP-133 führt bei Create alle Felder außer der Ressource, z. B. die ID, als Query-Parameter. ADE-318 (Community-Guideline eines Einzelautors) erlaubt Query-Parameter bei POST, empfiehlt aber den Payload.</li>
         </ul>
       </div>
       <p>Die Query ist keine Erweiterung des Bodys. Neue fachliche Felder kommen in den Body, auch wenn sich dafür das Schema ändert. Bei schreibenden Methoden sind Query-Parameter nur für Steuerung ohne fachlichen Inhalt gedacht, z. B. <code>?&#8288;dry_run=true</code>, und werden dokumentiert. <span class="derived" data-why="Eigene Designkonvention, abgeleitet aus der Methodensemantik (RFC 9110 §9.3), den Query-Konventionen von Zalando und der Empfehlung zu kompatiblen Schemaerweiterungen (Zalando 107). HTTP selbst schreibt diese Trennung nicht vor.">Herleitung</span></p>
@@ -1022,7 +1022,7 @@ HTTP/1.1 204 No Content</code></pre>
           <tr><td>Bedingung</td><td>Header (z. B. <code>If-Match</code>)</td></tr>
         </tbody>
       </table>
-      <p>Die Fragen beschreiben eine Designkonvention auf Grundlage von RFC 3986 und RFC 9110. Bei gewöhnlichen Collection-Abfragen sind Filter optional (Google AIP-132). Ob ein Parameter optional ist, entscheidet allein nicht über seinen Ort. <span class="derived" title="Schlussfolgerung dieser Präsentation aus den genannten Quellen, steht dort nicht wörtlich">Herleitung</span></p>
+      <p>Die Fragen beschreiben eine Designkonvention auf Grundlage von RFC 3986 und RFC 9110. Bei gewöhnlichen Collection-Abfragen sind Filter optional (Google AIP-132). Ob ein Parameter optional ist, entscheidet allein nicht über seinen Ort. <span class="derived" title="Schlussfolgerung aus den genannten Quellen">Herleitung</span></p>
     </div>
     <footer class="src" data-src="rfc3986#3.3; rfc3986#3.4; rfc9110#9.3.3; rfc9110#9.3.4; rfc9205#4.5.1; aip132#Request message; aip158#page_size"></footer>
   </article>
@@ -1222,7 +1222,7 @@ GET /orders?status=open&amp;limit=20     <span class="c"># Teilmenge, kleinere S
         <li>Wer später einen <strong>Pflicht-Parameter</strong> ergänzt, bricht bestehende Clients: Rückwärtskompatibilität ist bei Zalando eine Pflichtregel („muss“).</li>
         <li>Wer später <strong>Pagination</strong> ergänzt, verändert das Verhalten bestehender Clients, die bisher alles bekamen (AIP-158). Deshalb von Anfang an einbauen.</li>
       </ul>
-      <p>Die Ausnahmefälle sind Anwendungen der genannten Regeln, keine wörtlichen Aussagen. <span class="derived" title="Schlussfolgerung dieser Präsentation aus den genannten Quellen, steht dort nicht wörtlich">Herleitung</span></p>
+      <p>Die Ausnahmefälle sind Anwendungen der genannten Regeln, keine wörtlichen Aussagen. <span class="derived" title="Schlussfolgerung aus den genannten Quellen">Herleitung</span></p>
     </div>
     <footer class="src" data-src="aip132#Request message; aip132#Response message; zal#MUST identify resources and sub-resources via path segments; zal#MUST not break backward compatibility; aip158#Backwards compatibility; fielding#5.1.3; rfc9110#15.5.1"></footer>
   </article>
