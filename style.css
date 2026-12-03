@@ -1,12 +1,17 @@
 /* Präsentation "RESTful API Design" - keine externen Abhängigkeiten */
 
 :root {
-  --bg: #f4f6fb;
+  --bg: #dfe6f3;
+  --bg-2: #eaeff8;
   --surface: #ffffff;
-  --surface-2: #eef2f9;
+  --surface-2: #e4eaf6;
+  --bar-bg: #14213d;
+  --bar-text: #e8edf8;
+  --bar-muted: #b4bfd6;
+  --bar-line: #2b3a5e;
   --text: #14213d;
   --muted: #475569;
-  --line: #d5dbe8;
+  --line: #c5cfe3;
   --accent: #0b5cad;
   --accent-soft: #e1eefb;
   --get: #0a6b34;
@@ -15,6 +20,12 @@
   --patch: #6b3fa0;
   --delete: #b3261e;
   --query: #00695c;
+  --get-bg: #dff3e6;
+  --post-bg: #dde6fb;
+  --put-bg: #fbe9d2;
+  --patch-bg: #ece0f7;
+  --delete-bg: #fbdedb;
+  --query-bg: #d8f0ec;
   --warn: #7a5200;
   --warn-bg: #fff3d1;
   --ok-bg: #e3f5e9;
@@ -27,12 +38,17 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0d1424;
-    --surface: #152039;
-    --surface-2: #1b2a4a;
+    --bg: #090e1a;
+    --bg-2: #0d1424;
+    --surface: #1a2644;
+    --surface-2: #243459;
+    --bar-bg: #0f1a30;
+    --bar-text: #e8edf8;
+    --bar-muted: #b4bfd6;
+    --bar-line: #34456e;
     --text: #e8edf8;
     --muted: #b4bfd6;
-    --line: #2b3a5e;
+    --line: #34456e;
     --accent: #8cc0ff;
     --accent-soft: #1b2c4d;
     --get: #63d68f;
@@ -41,6 +57,12 @@
     --patch: #c9a6f5;
     --delete: #ff9189;
     --query: #5fd6c5;
+    --get-bg: rgba(99, 214, 143, 0.18);
+    --post-bg: rgba(147, 181, 255, 0.18);
+    --put-bg: rgba(244, 182, 114, 0.18);
+    --patch-bg: rgba(201, 166, 245, 0.18);
+    --delete-bg: rgba(255, 145, 137, 0.18);
+    --query-bg: rgba(95, 214, 197, 0.18);
     --warn: #ffd98a;
     --warn-bg: #3a2f12;
     --ok-bg: #12301f;
@@ -59,6 +81,7 @@ html, body {
 
 body {
   background: var(--bg);
+  background: linear-gradient(160deg, var(--bg-2), var(--bg)) fixed;
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: clamp(15px, 1.45vw, 21px);
@@ -82,12 +105,22 @@ a:focus-visible, button:focus-visible {
   align-items: center;
   gap: 1rem;
   padding: 0.5rem 1.25rem;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
+  border-bottom: 1px solid var(--bar-line);
+  background: var(--bar-bg);
   font-size: 0.8rem;
-  color: var(--muted);
+  color: var(--bar-muted);
 }
-.topbar__title { font-weight: 700; color: var(--text); }
+.topbar__title { font-weight: 700; color: var(--bar-text); }
+.topbar .btn:not(.btn--accent) {
+  color: var(--bar-text);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--bar-line);
+}
+.topbar .btn:not(.btn--accent):hover { background: rgba(255, 255, 255, 0.18); }
+.topbar .btn--accent { background: #8cc0ff; border-color: #8cc0ff; color: #0d1424; }
+.topbar .btn--accent[aria-pressed="true"] { background: transparent; color: #8cc0ff; box-shadow: 0 0 0 2px #8cc0ff; }
+.topbar .btn--accent[aria-pressed="true"]:hover { background: rgba(140, 192, 255, 0.18); }
+.topbar .btn:focus-visible, .topbar a:focus-visible { outline-color: #8cc0ff; }
 .topbar__crumb { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .btn {
@@ -200,18 +233,20 @@ th, td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid var(
 th { background: var(--surface-2); font-weight: 700; }
 
 code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-code { background: var(--surface-2); padding: 0.05em 0.35em; border-radius: 4px; font-size: 0.9em; }
+code { background: var(--surface-2); border: 1px solid var(--line); padding: 0.05em 0.35em; border-radius: 4px; font-size: 0.9em; }
 pre {
   background: var(--code-bg);
   color: var(--code);
   border-radius: 8px;
+  border: 1px solid #2b3a5e;
+  border-left: 4px solid var(--accent);
   padding: 0.7rem 0.9rem;
   margin: 0.5rem 0;
   font-size: 0.82rem;
   line-height: 1.5;
   overflow-x: auto;
 }
-pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
 pre .c { color: var(--code-muted); }
 
 .m {
@@ -222,14 +257,14 @@ pre .c { color: var(--code-muted); }
   padding: 0.05em 0.5em;
   border-radius: 5px;
   border: 2px solid currentColor;
-  background: var(--surface);
+  background: var(--m-bg, var(--surface-2));
 }
-.m--get { color: var(--get); }
-.m--post { color: var(--post); }
-.m--put { color: var(--put); }
-.m--patch { color: var(--patch); }
-.m--delete { color: var(--delete); }
-.m--query { color: var(--query); }
+.m--get { color: var(--get); --m-bg: var(--get-bg); }
+.m--post { color: var(--post); --m-bg: var(--post-bg); }
+.m--put { color: var(--put); --m-bg: var(--put-bg); }
+.m--patch { color: var(--patch); --m-bg: var(--patch-bg); }
+.m--delete { color: var(--delete); --m-bg: var(--delete-bg); }
+.m--query { color: var(--query); --m-bg: var(--query-bg); }
 
 .pill {
   display: inline-block;
@@ -367,10 +402,11 @@ a.src__chip:hover { background: var(--accent-soft); text-decoration: underline; 
   justify-content: space-between;
   padding: 0.3rem 1.25rem;
   font-size: 0.72rem;
-  color: var(--muted);
-  border-top: 1px solid var(--line);
-  background: var(--surface);
+  color: var(--bar-muted);
+  border-top: 1px solid var(--bar-line);
+  background: var(--bar-bg);
 }
+.statusbar a { color: #8cc0ff; }
 
 dialog {
   border: 1px solid var(--line);
@@ -426,3 +462,7 @@ dialog li button:hover { text-decoration: underline; }
 .lang__cur { background: var(--accent-soft); color: var(--text); font-weight: 700; }
 .lang__link { background: var(--surface-2); color: var(--text); text-decoration: none; }
 .lang__link:hover, .lang__link:focus-visible { background: var(--accent-soft); }
+.topbar .lang { border-color: var(--bar-line); }
+.topbar .lang__cur { background: #8cc0ff; color: #0d1424; }
+.topbar .lang__link { background: rgba(255, 255, 255, 0.08); color: var(--bar-text); }
+.topbar .lang__link:hover, .topbar .lang__link:focus-visible { background: rgba(255, 255, 255, 0.18); }
